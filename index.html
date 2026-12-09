@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HAGWON - 영화 영어 끝장 반복 학습기</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-sub: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: #020617;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    select, button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    select {
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      border: 1px solid #334155;
+      max-width: 190px;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #020617;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--accent);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .badge {
+      background: var(--card-sub);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.weak { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .stage-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 16px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid #334155;
+      position: relative;
+    }
+    .blind-cover {
+      width: 100%;
+      padding: 36px 16px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .words-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.6;
+    }
+    .word-chip {
+      font-size: 1.35rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .word-chip.active-word {
+      background: var(--accent);
+      color: #020617;
+    }
+    .word-chip.snowball-in {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid var(--accent);
+    }
+    .word-chip.snowball-dim {
+      opacity: 0.32;
+    }
+    .ko-sub {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .controls-main {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      font-size: 1.05rem;
+    }
+    .btn-primary.playing {
+      background: var(--success);
+      color: #020617;
+    }
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .sub-panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .mini-btn {
+      background: var(--card-sub);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .mini-btn.on {
+      background: var(--accent);
+      color: #020617;
+    }
+    .edit-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .edit-box.open { display: flex; }
+    input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎬 HAGWON</div>
+  <select id="movieSelect" onchange="changeMovie()">
+    <option value="ray_gunn_2026">Ray Gunn (2026)</option>
+  </select>
+</header>
+
+<div class="container">
+  <!-- 학습 모드 선택 -->
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tab-movie" onclick="setStudyMode('movie')">작품 집중</button>
+    <button class="tab-btn" id="tab-shuffle" onclick="setStudyMode('shuffle')">전체 셔플</button>
+    <button class="tab-btn" id="tab-weak" onclick="setStudyMode('weak')">약점 복습 (<span id="weakCount">0</span>)</button>
+  </div>
+
+  <!-- 상태 표시줄 -->
+  <div class="status-bar">
+    <span id="progressText">문장 0 / 0</span>
+    <div>
+      <span class="badge" id="loopCountBadge">반복 0회</span>
+      <span class="badge weak" id="weakBadge" style="display:none;">약점 등록됨</span>
+    </div>
+  </div>
+
+  <!-- 메인 대본 무대 -->
+  <div class="stage-card">
+    <div id="blindCover" class="blind-cover" style="display:none;" onclick="revealText()">
+      🙈 블라인드 듣기 모드<br><small>귀로 먼저 듣고 화면을 터치하면 대본이 열립니다</small>
+    </div>
+    <div id="sentenceArea" style="width:100%;">
+      <div class="words-wrap" id="wordsWrap">대본 데이터를 불러오는 중...</div>
+      <div class="ko-sub" id="koSub"></div>
+    </div>
+  </div>
+
+  <!-- 핵심 재생 컨트롤 -->
+  <div class="controls-main">
+    <button class="btn" onclick="prevSentence()">◀ 이전</button>
+    <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ 끝장 반복 시작</button>
+    <button class="btn" onclick="nextSentence()">다음 ▶</button>
+  </div>
+
+  <!-- 스노우볼 / 블라인드 / 약점 체크 -->
+  <div class="controls-grid">
+    <button class="btn btn-warn" id="snowballBtn" onclick="toggleSnowball()">❄️ 스노우볼 OFF</button>
+    <button class="btn" id="blindBtn" onclick="toggleBlind()">👁️ 자막 보임</button>
+    <button class="btn btn-danger" id="weakBtn" onclick="toggleWeak()">⭐ 약점 체크</button>
+  </div>
+
+  <!-- 세부 제어 및 실시간 싱크/오탈자 보정 패널 -->
+  <div class="sub-panel">
+    <div class="panel-row">
+      <span>재생 속도</span>
+      <div>
+        <button class="mini-btn" onclick="setSpeed(0.6)">0.6x</button>
+        <button class="mini-btn" onclick="setSpeed(0.8)">0.8x</button>
+        <button class="mini-btn on" id="spd-1" onclick="setSpeed(1.0)">1.0x</button>
+        <button class="mini-btn" onclick="setSpeed(1.2)">1.2x</button>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <span>구간 미세 조정 (<span id="timeRangeText">0.00s ~ 0.00s</span>)</span>
+      <div>
+        <button class="mini-btn" onclick="adjustTime('start', -0.15)">앞 -0.15s</button>
+        <button class="mini-btn" onclick="adjustTime('start', 0.15)">앞 +0.15s</button>
+        <button class="mini-btn" onclick="adjustTime('end', -0.15)">뒤 -0.15s</button>
+        <button class="mini-btn" onclick="adjustTime('end', 0.15)">뒤 +0.15s</button>
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <span>대본 교정 & 기록</span>
+      <div>
+        <button class="mini-btn" onclick="toggleEditBox()">✏️ 대본 수정</button>
+        <button class="mini-btn" onclick="downloadUpdatedJson()">💾 JSON 저장</button>
+        <button class="mini-btn" onclick="exportProgress()">📤 학습백업</button>
+      </div>
+    </div>
+
+    <div class="edit-box" id="editBox">
+      <input type="text" id="editEnInput" placeholder="영어 대본 수정" />
+      <input type="text" id="editKoInput" placeholder="한국어 뜻 입력 (선택)" />
+      <button class="mini-btn on" onclick="saveSentenceEdit()">수정 내용 반영하기</button>
+    </div>
+
+    <div class="hint">
+      💡 <b>단어 집중 듣기:</b> 문장 속 아무 단어나 터치하면 그 단어만 무한 반복합니다. 다시 누르면 문장 전체 반복으로 돌아옵니다.<br>
+      💡 <b>스노우볼 모드:</b> 1단어 → 2단어 → 3단어 순으로 한 단어씩 늘려가며 자동 반복합니다.
+    </div>
+  </div>
+</div>
+
+<audio id="player" preload="auto"></audio>
+
+<script>
+  // 등록된 영화 목록 (추후 영화 추가 시 여기에 키와 제목만 추가)
+  const MOVIES = [
+    { id: "ray_gunn_2026", title: "Ray Gunn (2026)" }
+  ];
+
+  const player = document.getElementById("player");
+  let allDatasets = {};      // movieId -> json data
+  let activeList = [];       // 현재 학습 중인 문장 배열
+  let currentIndex = 0;
+  let studyMode = "movie";   // 'movie' | 'shuffle' | 'weak'
+  let isPlaying = false;
+  let loopCount = 0;
+
+  // 특수 반복 모드 상태
+  let selectedWordIdx = null;   // 단일 단어 무한 반복용
+  let snowballMode = false;     // 스노우볼 빌드업 모드
+  let snowballLimit = 1;        // 현재 스노우볼 단어 개수
+  let snowballSubLoops = 0;     // 현재 단계 반복 횟수
+  let blindMode = false;
+
+  // 약점 기록 (localStorage 저장)
+  let weakMap = JSON.parse(localStorage.getItem("hagwon_weak_map") || "{}");
+
+  function saveWeakMap() {
+    localStorage.setItem("hagwon_weak_map", JSON.stringify(weakMap));
+    updateWeakCounter();
+  }
+
+  function updateWeakCounter() {
+    const count = Object.keys(weakMap).length;
+    document.getElementById("weakCount").textContent = count;
+  }
+
+  // 데이터 로드
+  async function loadMovieData(movieId) {
+    if (allDatasets[movieId]) return allDatasets[movieId];
+    try {
+      const res = await fetch(`data/${movieId}.json?v=${Date.now()}`);
+      if (!res.ok) throw new Error("JSON 파일을 아직 찾을 수 없습니다.");
+      const data = await res.json();
+      data.sentences.forEach(s => { s._movieId = movieId; s._movieTitle = data.title; });
+      allDatasets[movieId] = data;
+      return data;
+    } catch (err) {
+      document.getElementById("wordsWrap").innerHTML =
+        `<span style="font-size:0.95rem;color:#fca5a5;">⚠️ data/${movieId}.json 파일을 먼저 data/ 폴더에 올려주세요.</span>`;
+      return null;
+    }
+  }
+
+  async function init() {
+    updateWeakCounter();
+    const firstMovie = MOVIES[0].id;
+    const data = await loadMovieData(firstMovie);
+    if (data) {
+      buildActiveList();
+    }
+  }
+
+  async function changeMovie() {
+    stopAudio();
+    const movieId = document.getElementById("movieSelect").value;
+    await loadMovieData(movieId);
+    if (studyMode !== "movie") setStudyMode("movie");
+    else buildActiveList();
+  }
+
+  async function setStudyMode(mode) {
+    stopAudio();
+    studyMode = mode;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`tab-${mode}`).classList.add("active");
+
+    // 셔플이나 약점 복습일 경우 등록된 모든 영화 데이터 로드
+    if (mode === "shuffle" || mode === "weak") {
+      for (const m of MOVIES) {
+        await loadMovieData(m.id);
+      }
+    }
+    buildActiveList();
+  }
+
+  function buildActiveList() {
+    const movieId = document.getElementById("movieSelect").value;
+    if (studyMode === "movie") {
+      const ds = allDatasets[movieId];
+      activeList = ds ? [...ds.sentences] : [];
+    } else if (studyMode === "shuffle") {
+      activeList = Object.values(allDatasets).flatMap(d => d.sentences);
+      for (let i = activeList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+      }
+    } else if (studyMode === "weak") {
+      const all = Object.values(allDatasets).flatMap(d => d.sentences);
+      activeList = all.filter(s => weakMap[`${s._movieId}_${s.id}`]);
+    }
+
+    currentIndex = 0;
+    renderCurrentSentence();
+  }
+
+  function getCurrentSentence() {
+    return activeList[currentIndex] || null;
+  }
+
+  function renderCurrentSentence() {
+    selectedWordIdx = null;
+    snowballLimit = 1;
+    snowballSubLoops = 0;
+    loopCount = 0;
+    document.getElementById("loopCountBadge").textContent = "반복 0회";
+
+    const s = getCurrentSentence();
+    if (!s) {
+      document.getElementById("progressText").textContent = "문장 0 / 0";
+      document.getElementById("wordsWrap").textContent =
+        studyMode === "weak" ? "등록된 약점 문장이 없습니다. 학습 중 ⭐ 약점 체크를 눌러보세요!" : "표시할 문장이 없습니다.";
+      document.getElementById("koSub").textContent = "";
+      return;
+    }
+
+    // 오디오 소스 연결 확인
+    const targetSrc = `audio/${s._movieId}.mp3`;
+    if (!player.src.endsWith(targetSrc)) {
+      player.src = targetSrc;
+    }
+
+    document.getElementById("progressText").textContent =
+      `${s._movieTitle || ""} · ${currentIndex + 1} / ${activeList.length}`;
+    document.getElementById("timeRangeText").textContent = `${s.start.toFixed(2)}s ~ ${s.end.toFixed(2)}s`;
+
+    // 약점 여부 표시
+    const key = `${s._movieId}_${s.id}`;
+    const isWeak = !!weakMap[key];
+    document.getElementById("weakBadge").style.display = isWeak ? "inline-block" : "none";
+    document.getElementById("weakBtn").textContent = isWeak ? "✅ 약점 해제" : "⭐ 약점 체크";
+
+    // 블라인드 처리
+    if (blindMode) {
+      document.getElementById("blindCover").style.display = "block";
+      document.getElementById("sentenceArea").style.display = "none";
+    } else {
+      document.getElementById("blindCover").style.display = "none";
+      document.getElementById("sentenceArea").style.display = "block";
+    }
+
+    // 단어 칩 렌더링
+    const wrap = document.getElementById("wordsWrap");
+    wrap.innerHTML = "";
+    const words = (s.words && s.words.length > 0)
+      ? s.words
+      : s.en.split(/\s+/).map(w => ({ word: w, start: s.start, end: s.end }));
+
+    words.forEach((wObj, idx) => {
+      const span = document.createElement("span");
+      span.className = "word-chip";
+      span.textContent = wObj.word;
+      if (snowballMode) {
+        span.classList.add(idx < snowballLimit ? "snowball-in" : "snowball-dim");
+      }
+      span.onclick = () => selectSingleWord(idx);
+      wrap.appendChild(span);
+    });
+
+    document.getElementById("koSub").textContent = s.ko || "";
+    document.getElementById("editEnInput").value = s.en;
+    document.getElementById("editKoInput").value = s.ko || "";
+  }
+
+  function updateWordHighlight() {
+    const chips = document.querySelectorAll(".word-chip");
+    chips.forEach((chip, idx) => {
+      chip.classList.remove("active-word", "snowball-in", "snowball-dim");
+      if (selectedWordIdx === idx) {
+        chip.classList.add("active-word");
+      } else if (snowballMode) {
+        chip.classList.add(idx < snowballLimit ? "snowball-in" : "snowball-dim");
+      }
+    });
+  }
+
+  function selectSingleWord(idx) {
+    if (selectedWordIdx === idx) {
+      selectedWordIdx = null;
+    } else {
+      selectedWordIdx = idx;
+      snowballMode = false;
+      document.getElementById("snowballBtn").textContent = "❄️ 스노우볼 OFF";
+    }
+    updateWordHighlight();
+    if (!isPlaying) startAudioLoop();
+    else jumpToSegmentStart();
+  }
+
+  function getActiveBounds() {
+    const s = getCurrentSentence();
+    if (!s) return { start: 0, end: 0 };
+
+    if (selectedWordIdx !== null && s.words && s.words[selectedWordIdx]) {
+      const w = s.words[selectedWordIdx];
+      return { start: Math.max(0, w.start - 0.08), end: w.end + 0.12 };
+    }
+    if (snowballMode && s.words && s.words.length > 0) {
+      const limitIdx = Math.min(snowballLimit, s.words.length) - 1;
+      return { start: s.start, end: s.words[limitIdx].end + 0.08 };
+    }
+    return { start: s.start, end: s.end };
+  }
+
+  function jumpToSegmentStart() {
+    const { start } = getActiveBounds();
+    player.currentTime = start;
+  }
+
+  function startAudioLoop() {
+    const s = getCurrentSentence();
+    if (!s) return;
+    isPlaying = true;
+    const btn = document.getElementById("playBtn");
+    btn.textContent = "⏸ 일시정지";
+    btn.classList.add("playing");
+    jumpToSegmentStart();
+    player.play().catch(() => {});
+  }
+
+  function stopAudio() {
+    isPlaying = false;
+    player.pause();
+    const btn = document.getElementById("playBtn");
+    btn.textContent = "▶ 끝장 반복 시작";
+    btn.classList.remove("playing");
+  }
+
+  function togglePlay() {
+    if (isPlaying) stopAudio();
+    else startAudioLoop();
+  }
+
+  // 구간 끝 도달 감시 및 무한 반복 처리
+  player.addEventListener("timeupdate", () => {
+    if (!isPlaying) return;
+    const s = getCurrentSentence();
+    if (!s) return;
+
+    const { start, end } = getActiveBounds();
+    if (player.currentTime >= end) {
+      loopCount++;
+      document.getElementById("loopCountBadge").textContent = `반복 ${loopCount}회`;
+
+      // 5회 이상 반복 시 자동으로 약점 문장 기록
+      if (loopCount === 5) {
+        const key = `${s._movieId}_${s.id}`;
+        if (!weakMap[key]) {
+          weakMap[key] = { date: new Date().toISOString().slice(0, 10), count: 5 };
+          saveWeakMap();
+          document.getElementById("weakBadge").style.display = "inline-block";
+          document.getElementById("weakBtn").textContent = "✅ 약점 해제";
+        }
+      }
+
+      // 스노우볼 진행 로직 (단계당 2회 반복 후 다음 단어 추가)
+      if (snowballMode && s.words && s.words.length > 0) {
+        snowballSubLoops++;
+        if (snowballSubLoops >= 2) {
+          snowballSubLoops = 0;
+          snowballLimit = snowballLimit < s.words.length ? snowballLimit + 1 : 1;
+          updateWordHighlight();
+        }
+      }
+
+      const nextBounds = getActiveBounds();
+      player.currentTime = nextBounds.start;
+    }
+  });
+
+  function prevSentence() {
+    if (activeList.length === 0) return;
+    currentIndex = (currentIndex - 1 + activeList.length) % activeList.length;
+    renderCurrentSentence();
+    if (isPlaying) jumpToSegmentStart();
+  }
+
+  function nextSentence() {
+    if (activeList.length === 0) return;
+    currentIndex = (currentIndex + 1) % activeList.length;
+    renderCurrentSentence();
+    if (isPlaying) jumpToSegmentStart();
+  }
+
+  function toggleSnowball() {
+    snowballMode = !snowballMode;
+    selectedWordIdx = null;
+    snowballLimit = 1;
+    snowballSubLoops = 0;
+    document.getElementById("snowballBtn").textContent = snowballMode ? "❄️ 스노우볼 ON" : "❄️ 스노우볼 OFF";
+    updateWordHighlight();
+    if (isPlaying) jumpToSegmentStart();
+  }
+
+  function toggleBlind() {
+    blindMode = !blindMode;
+    document.getElementById("blindBtn").textContent = blindMode ? "🙈 자막 숨김" : "👁️ 자막 보임";
+    renderCurrentSentence();
+  }
+
+  function revealText() {
+    document.getElementById("blindCover").style.display = "none";
+    document.getElementById("sentenceArea").style.display = "block";
+  }
+
+  function toggleWeak() {
+    const s = getCurrentSentence();
+    if (!s) return;
+    const key = `${s._movieId}_${s.id}`;
+    if (weakMap[key]) {
+      delete weakMap[key];
+    } else {
+      weakMap[key] = { date: new Date().toISOString().slice(0, 10), count: loopCount || 1 };
+    }
+    saveWeakMap();
+    renderCurrentSentence();
+  }
+
+  function setSpeed(rate) {
+    player.playbackRate = rate;
+    document.querySelectorAll(".sub-panel .panel-row:first-child .mini-btn").forEach(b => {
+      b.classList.toggle("on", b.textContent === `${rate}x` || (rate === 1 && b.textContent === "1.0x"));
+    });
+  }
+
+  function adjustTime(edge, delta) {
+    const s = getCurrentSentence();
+    if (!s) return;
+    s[edge] = Math.max(0, Number((s[edge] + delta).toFixed(2)));
+    document.getElementById("timeRangeText").textContent = `${s.start.toFixed(2)}s ~ ${s.end.toFixed(2)}s`;
+    if (isPlaying) jumpToSegmentStart();
+  }
+
+  function toggleEditBox() {
+    document.getElementById("editBox").classList.toggle("open");
+  }
+
+  function saveSentenceEdit() {
+    const s = getCurrentSentence();
+    if (!s) return;
+    s.en = document.getElementById("editEnInput").value.trim();
+    s.ko = document.getElementById("editKoInput").value.trim();
+    renderCurrentSentence();
+    toggleEditBox();
+  }
+
+  function downloadUpdatedJson() {
+    const movieId = document.getElementById("movieSelect").value;
+    const ds = allDatasets[movieId];
+    if (!ds) return;
+    const cleanSentences = ds.sentences.map(({ _movieId, _movieTitle, ...rest }) => rest);
+    const exportObj = { ...ds, sentences: cleanSentences };
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${movieId}.json`;
+    a.click();
+  }
+
+  function exportProgress() {
+    const dataStr = JSON.stringify(weakMap);
+    navigator.clipboard?.writeText(dataStr);
+    alert(`약점 학습 기록(${Object.keys(weakMap).length}개 문장)이 클립보드에 복사되었습니다!`);
+  }
+
+  init();
+</script>
+</body>
+</html>
