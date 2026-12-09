@@ -111,7 +111,7 @@
       background: var(--card);
       border-radius: 16px;
       padding: 20px 16px;
-      min-height: 210px;
+      min-height: 200px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -172,7 +172,7 @@
       background: var(--card);
       color: var(--text);
       padding: 13px 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       border: 1px solid #334155;
     }
@@ -181,7 +181,7 @@
       background: var(--accent);
       color: #020617;
       border: none;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
     }
     .btn-primary.playing {
       background: var(--success);
@@ -237,19 +237,88 @@
       margin-top: 6px;
     }
     .edit-box.open { display: flex; }
-    input[type="text"] {
+    input[type="text"], input[type="url"] {
       width: 100%;
       background: #0f172a;
       color: var(--text);
       border: 1px solid #475569;
       border-radius: 8px;
       padding: 9px 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     .hint {
       font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.45;
+    }
+
+    /* 하단 관련 사이트 핫키 바 */
+    .hotkey-footer {
+      background: #020617;
+      border-top: 1px solid #1e293b;
+      padding: 12px 14px;
+      margin-top: auto;
+    }
+    .hotkey-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hotkey-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hotkey-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hotkey-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      transition: 0.15s;
+    }
+    .hotkey-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .hotkey-manager {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .hotkey-manager.open { display: flex; }
+    .hotkey-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .hotkey-add-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 6px;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed #475569;
     }
   </style>
 </head>
@@ -293,7 +362,7 @@
   <!-- 핵심 재생 컨트롤 -->
   <div class="controls-main">
     <button class="btn" onclick="prevSentence()">◀ 이전</button>
-    <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ 끝장 반복 시작</button>
+    <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ 재생 시작</button>
     <button class="btn" onclick="nextSentence()">다음 ▶</button>
   </div>
 
@@ -306,6 +375,16 @@
 
   <!-- 세부 제어 및 실시간 싱크/오탈자 보정 패널 -->
   <div class="sub-panel">
+    <!-- 진도 방식 선택 추가 -->
+    <div class="panel-row">
+      <span>진행 방식</span>
+      <div>
+        <button class="mini-btn on" id="flow-inf" onclick="setFlowMode(0)">🔁 끝장 반복</button>
+        <button class="mini-btn" id="flow-1" onclick="setFlowMode(1)">➡️ 1회 자동넘김</button>
+        <button class="mini-btn" id="flow-2" onclick="setFlowMode(2)">➡️ 2회 자동넘김</button>
+      </div>
+    </div>
+
     <div class="panel-row">
       <span>재생 속도</span>
       <div>
@@ -342,37 +421,126 @@
     </div>
 
     <div class="hint">
-      💡 <b>단어 집중 듣기:</b> 문장 속 아무 단어나 터치하면 그 단어만 무한 반복합니다. 다시 누르면 문장 전체 반복으로 돌아옵니다.<br>
-      💡 <b>스노우볼 모드:</b> 1단어 → 2단어 → 3단어 순으로 한 단어씩 늘려가며 자동 반복합니다.
+      💡 <b>진도 팁:</b> 평소엔 <b>[➡️ 1회/2회 자동넘김]</b>으로 전체 흐름을 쭉 듣고, 안 들리는 문장에서만 <b>[🔁 끝장 반복]</b>이나 <b>단어 터치</b>를 쓰면 진도가 막히지 않습니다.<br>
+      💡 <b>스노우볼 모드:</b> 특정 문장 하나를 1단어 → 2단어 → 3단어 순으로 늘려가며 연음을 파악할 때 켜세요.
     </div>
   </div>
 </div>
 
+<!-- 하단 관련 사이트 핫키 푸터 -->
+<footer class="hotkey-footer">
+  <div class="hotkey-inner">
+    <div class="hotkey-bar">
+      <div class="hotkey-list" id="hotkeyList"></div>
+      <button class="mini-btn" onclick="toggleHotkeyManager()">⚙️ 핫키 관리</button>
+    </div>
+
+    <div class="hotkey-manager" id="hotkeyManager">
+      <div style="font-size:0.82rem; font-weight:700; color:var(--accent);">🔗 관련 사이트 핫키 수정 / 삭제 / 추가</div>
+      <div id="hotkeyEditRows" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div class="hotkey-add-row">
+        <input type="text" id="newHotkeyName" placeholder="이름 (예: 위스퍼)" />
+        <input type="url" id="newHotkeyUrl" placeholder="https://..." />
+        <button class="mini-btn on" onclick="addHotkey()">+ 추가</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
 <audio id="player" preload="auto"></audio>
 
 <script>
-  // 등록된 영화 목록 (추후 영화 추가 시 여기에 키와 제목만 추가)
+  // 등록된 영화 목록
   const MOVIES = [
     { id: "ray_gunn_2026", title: "Ray Gunn (2026)" }
   ];
 
+  // 하단 관련 사이트 기본 핫키
+  const DEFAULT_HOTKEYS = [
+    { name: "변환", url: "https://online-audio-converter.com/ko/" },
+    { name: "코랩", url: "https://colab.research.google.com/?hl=ko" }
+  ];
+
+  let hotkeys = JSON.parse(localStorage.getItem("hagwon_hotkeys") || "null") || [...DEFAULT_HOTKEYS];
+
+  function saveHotkeys() {
+    localStorage.setItem("hagwon_hotkeys", JSON.stringify(hotkeys));
+    renderHotkeys();
+  }
+
+  function renderHotkeys() {
+    const listEl = document.getElementById("hotkeyList");
+    listEl.innerHTML = "";
+    hotkeys.forEach(item => {
+      const a = document.createElement("a");
+      a.className = "hotkey-chip";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = `[${item.name}]`;
+      listEl.appendChild(a);
+    });
+
+    const editRowsEl = document.getElementById("hotkeyEditRows");
+    editRowsEl.innerHTML = "";
+    hotkeys.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "hotkey-edit-row";
+      row.innerHTML = `
+        <input type="text" id="hk-name-${idx}" value="${item.name.replace(/"/g, '&quot;')}" placeholder="이름" />
+        <input type="url" id="hk-url-${idx}" value="${item.url.replace(/"/g, '&quot;')}" placeholder="URL" />
+        <button class="mini-btn on" onclick="updateHotkey(${idx})">수정</button>
+        <button class="mini-btn" style="background:rgba(239,68,68,0.25);color:#fca5a5;" onclick="deleteHotkey(${idx})">삭제</button>
+      `;
+      editRowsEl.appendChild(row);
+    });
+  }
+
+  function toggleHotkeyManager() {
+    document.getElementById("hotkeyManager").classList.toggle("open");
+  }
+
+  function addHotkey() {
+    const name = document.getElementById("newHotkeyName").value.trim();
+    const url = document.getElementById("newHotkeyUrl").value.trim();
+    if (!name || !url) return alert("이름과 URL을 모두 입력해주세요.");
+    hotkeys.push({ name, url });
+    document.getElementById("newHotkeyName").value = "";
+    document.getElementById("newHotkeyUrl").value = "";
+    saveHotkeys();
+  }
+
+  function updateHotkey(idx) {
+    const name = document.getElementById(`hk-name-${idx}`).value.trim();
+    const url = document.getElementById(`hk-url-${idx}`).value.trim();
+    if (!name || !url) return alert("이름과 URL을 비울 수 없습니다.");
+    hotkeys[idx] = { name, url };
+    saveHotkeys();
+  }
+
+  function deleteHotkey(idx) {
+    hotkeys.splice(idx, 1);
+    saveHotkeys();
+  }
+
+  // 오디오 학습기 핵심 로직
   const player = document.getElementById("player");
-  let allDatasets = {};      // movieId -> json data
-  let activeList = [];       // 현재 학습 중인 문장 배열
+  let allDatasets = {};
+  let activeList = [];
   let currentIndex = 0;
   let studyMode = "movie";   // 'movie' | 'shuffle' | 'weak'
+  let autoNextLoops = 0;     // 0: 무한반복, 1: 1회 후 다음, 2: 2회 후 다음
   let isPlaying = false;
   let loopCount = 0;
 
-  // 특수 반복 모드 상태
-  let selectedWordIdx = null;   // 단일 단어 무한 반복용
-  let snowballMode = false;     // 스노우볼 빌드업 모드
-  let snowballLimit = 1;        // 현재 스노우볼 단어 개수
-  let snowballSubLoops = 0;     // 현재 단계 반복 횟수
+  let selectedWordIdx = null;
+  let snowballMode = false;
+  let snowballLimit = 1;
+  let snowballSubLoops = 0;
   let blindMode = false;
 
-  // 약점 기록 (localStorage 저장)
   let weakMap = JSON.parse(localStorage.getItem("hagwon_weak_map") || "{}");
+  let bookmarkMap = JSON.parse(localStorage.getItem("hagwon_bookmarks") || "{}");
 
   function saveWeakMap() {
     localStorage.setItem("hagwon_weak_map", JSON.stringify(weakMap));
@@ -380,11 +548,17 @@
   }
 
   function updateWeakCounter() {
-    const count = Object.keys(weakMap).length;
-    document.getElementById("weakCount").textContent = count;
+    document.getElementById("weakCount").textContent = Object.keys(weakMap).length;
   }
 
-  // 데이터 로드
+  function saveBookmark() {
+    if (studyMode === "movie") {
+      const movieId = document.getElementById("movieSelect").value;
+      bookmarkMap[movieId] = currentIndex;
+      localStorage.setItem("hagwon_bookmarks", JSON.stringify(bookmarkMap));
+    }
+  }
+
   async function loadMovieData(movieId) {
     if (allDatasets[movieId]) return allDatasets[movieId];
     try {
@@ -402,11 +576,12 @@
   }
 
   async function init() {
+    renderHotkeys();
     updateWeakCounter();
     const firstMovie = MOVIES[0].id;
     const data = await loadMovieData(firstMovie);
     if (data) {
-      buildActiveList();
+      buildActiveList(true);
     }
   }
 
@@ -415,7 +590,7 @@
     const movieId = document.getElementById("movieSelect").value;
     await loadMovieData(movieId);
     if (studyMode !== "movie") setStudyMode("movie");
-    else buildActiveList();
+    else buildActiveList(true);
   }
 
   async function setStudyMode(mode) {
@@ -424,32 +599,34 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(`tab-${mode}`).classList.add("active");
 
-    // 셔플이나 약점 복습일 경우 등록된 모든 영화 데이터 로드
     if (mode === "shuffle" || mode === "weak") {
       for (const m of MOVIES) {
         await loadMovieData(m.id);
       }
     }
-    buildActiveList();
+    buildActiveList(mode === "movie");
   }
 
-  function buildActiveList() {
+  function buildActiveList(restoreBookmark = false) {
     const movieId = document.getElementById("movieSelect").value;
     if (studyMode === "movie") {
       const ds = allDatasets[movieId];
       activeList = ds ? [...ds.sentences] : [];
+      const savedIdx = restoreBookmark ? (bookmarkMap[movieId] || 0) : 0;
+      currentIndex = savedIdx < activeList.length ? savedIdx : 0;
     } else if (studyMode === "shuffle") {
       activeList = Object.values(allDatasets).flatMap(d => d.sentences);
       for (let i = activeList.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
       }
+      currentIndex = 0;
     } else if (studyMode === "weak") {
       const all = Object.values(allDatasets).flatMap(d => d.sentences);
       activeList = all.filter(s => weakMap[`${s._movieId}_${s.id}`]);
+      currentIndex = 0;
     }
 
-    currentIndex = 0;
     renderCurrentSentence();
   }
 
@@ -458,6 +635,7 @@
   }
 
   function renderCurrentSentence() {
+    saveBookmark();
     selectedWordIdx = null;
     snowballLimit = 1;
     snowballSubLoops = 0;
@@ -473,7 +651,6 @@
       return;
     }
 
-    // 오디오 소스 연결 확인
     const targetSrc = `audio/${s._movieId}.mp3`;
     if (!player.src.endsWith(targetSrc)) {
       player.src = targetSrc;
@@ -483,13 +660,11 @@
       `${s._movieTitle || ""} · ${currentIndex + 1} / ${activeList.length}`;
     document.getElementById("timeRangeText").textContent = `${s.start.toFixed(2)}s ~ ${s.end.toFixed(2)}s`;
 
-    // 약점 여부 표시
     const key = `${s._movieId}_${s.id}`;
     const isWeak = !!weakMap[key];
     document.getElementById("weakBadge").style.display = isWeak ? "inline-block" : "none";
     document.getElementById("weakBtn").textContent = isWeak ? "✅ 약점 해제" : "⭐ 약점 체크";
 
-    // 블라인드 처리
     if (blindMode) {
       document.getElementById("blindCover").style.display = "block";
       document.getElementById("sentenceArea").style.display = "none";
@@ -498,7 +673,6 @@
       document.getElementById("sentenceArea").style.display = "block";
     }
 
-    // 단어 칩 렌더링
     const wrap = document.getElementById("wordsWrap");
     wrap.innerHTML = "";
     const words = (s.words && s.words.length > 0)
@@ -581,7 +755,7 @@
     isPlaying = false;
     player.pause();
     const btn = document.getElementById("playBtn");
-    btn.textContent = "▶ 끝장 반복 시작";
+    btn.textContent = "▶ 재생 시작";
     btn.classList.remove("playing");
   }
 
@@ -590,18 +764,23 @@
     else startAudioLoop();
   }
 
-  // 구간 끝 도달 감시 및 무한 반복 처리
+  function setFlowMode(loops) {
+    autoNextLoops = loops;
+    document.getElementById("flow-inf").classList.toggle("on", loops === 0);
+    document.getElementById("flow-1").classList.toggle("on", loops === 1);
+    document.getElementById("flow-2").classList.toggle("on", loops === 2);
+  }
+
   player.addEventListener("timeupdate", () => {
     if (!isPlaying) return;
     const s = getCurrentSentence();
     if (!s) return;
 
-    const { start, end } = getActiveBounds();
+    const { end } = getActiveBounds();
     if (player.currentTime >= end) {
       loopCount++;
       document.getElementById("loopCountBadge").textContent = `반복 ${loopCount}회`;
 
-      // 5회 이상 반복 시 자동으로 약점 문장 기록
       if (loopCount === 5) {
         const key = `${s._movieId}_${s.id}`;
         if (!weakMap[key]) {
@@ -612,7 +791,12 @@
         }
       }
 
-      // 스노우볼 진행 로직 (단계당 2회 반복 후 다음 단어 추가)
+      // 단어 고정이나 스노우볼이 아닐 때 자동 넘김 처리
+      if (autoNextLoops > 0 && selectedWordIdx === null && !snowballMode && loopCount >= autoNextLoops) {
+        nextSentence();
+        return;
+      }
+
       if (snowballMode && s.words && s.words.length > 0) {
         snowballSubLoops++;
         if (snowballSubLoops >= 2) {
@@ -677,7 +861,7 @@
 
   function setSpeed(rate) {
     player.playbackRate = rate;
-    document.querySelectorAll(".sub-panel .panel-row:first-child .mini-btn").forEach(b => {
+    document.querySelectorAll(".sub-panel .panel-row:nth-child(2) .mini-btn").forEach(b => {
       b.classList.toggle("on", b.textContent === `${rate}x` || (rate === 1 && b.textContent === "1.0x"));
     });
   }
