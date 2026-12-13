@@ -618,3 +618,288 @@
         currentIndex = 0;
       }
     }
+
+    const targetSrc = `audio/${movieId}.mp3`;
+    if (!player.src.endsWith(targetSrc)) {
+      player.src = targetSrc;
+    }
+
+    renderLists();
+    selectSentence(currentIndex, false);
+  }
+
+  function togglePickSentence(event, idx) {
+    event.stopPropagation(); // 문장 재생 점프 이벤트 방지
+    const s = activeList[idx];
+    if (!s) return;
+
+    const key = `${s._movieId}_${s.id}`;
+    const willPick = !pickedMap[key];
+
+    if (willPick) {
+      pickedMap[key] = true;
+    } else {
+      delete pickedMap[key];
+    }
+
+    localStorage.setItem("rosetta_picked_map", JSON.stringify(pickedMap));
+    updateCounters();
+
+    const wrap = document.getElementById(`pick-wrap-${idx}`);
+    const box = document.getElementById(`pick-box-${idx}`);
+    if (wrap) wrap.classList.toggle("checked", willPick);
+    if (box) box.checked = willPick;
+  }
+
+  function renderLists() {
+    const enList = document.getElementById("enList");
+    const koList = document.getElementById("koList");
+    enList.innerHTML = "";
+    koList.innerHTML = "";
+
+    if (activeList.length === 0) {
+      let msg = "표시할 대본이 없습니다.";
+      if (filterMode === "picked") {
+        msg = "체크된 알짜배기 문장이 없습니다.<br>[전체] 목록에서 건질 만한 문장 우측의 체크박스를 눌러보세요.";
+      } else if (filterMode === "saved") {
+        msg = "저장된 복습 문장이 없습니다.<br>듣다가 잘 안 들리는 문장에서 하단 [저장(S)]을 눌러보세요.";
+      }
+      enList.innerHTML = `<div class="empty-msg">${msg}</div>`;
+      koList.innerHTML = `<div class="empty-msg">-</div>`;
+      document.getElementById("progressText").textContent = "0 / 0";
+      return;
+    }
+
+    activeList.forEach((s, idx) => {
+      const key = `${s._movieId}_${s.id}`;
+      const isPicked = !!pickedMap[key];
+      const isSaved = !!savedMap[key];
+
+      // 영문 아이템 (타임라인 + 알짜 체크박스 포함)
+      const enItem = document.createElement("div");
+      enItem.className = "line-item";
+      enItem.id = `en-item-${idx}`;
+      enItem.onclick = () => selectSentence(idx, true);
+
+      const wordsHtml = (s.words && s.words.length > 0)
+        ? s.words.map((w, wIdx) => `<span class="word-span" id="w-${idx}-${wIdx}">${w.word}</span>`).join(" ")
+        : s.en;
+
+      enItem.innerHTML = `
+        <div class="line-meta">
+          <span class="line-time">#${s.id} · ${formatTime(s.start)}</span>
+          <div class="meta-badges">
+            <span class="line-bookmark-dot" id="en-mark-${idx}">${isSaved ? "🔖 저장됨" : ""}</span>
+            <label class="pick-check-wrap ${isPicked ? "checked" : ""}" id="pick-wrap-${idx}" onclick="togglePickSentence(event, ${idx})">
+              <input type="checkbox" id="pick-box-${idx}" ${isPicked ? "checked" : ""} />
+              <span>알짜</span>
+            </label>
+          </div>
+        </div>
+        <div class="en-text">${wordsHtml}</div>
+      `;
+      enList.appendChild(enItem);
+
+      // 한글 번역 아이템 (타임라인 없는 순수 텍스트)
+      const koItem = document.createElement("div");
+      koItem.className = "ko-item";
+      koItem.id = `ko-item-${idx}`;
+      koItem.onclick = () => selectSentence(idx, true);
+      koItem.innerHTML = `<div class="ko-text">${s.ko || "(번역 없음)"}</div>`;
+      koList.appendChild(koItem);
+    });
+  }
+
+  function selectSentence(idx, autoPlay = false) {
+    if (activeList.length === 0) return;
+    currentIndex = Math.max(0, Math.min(idx, activeList.length - 1));
+    fiveCounter = 0;
+    saveProgressBookmark();
+
+    document.querySelectorAll(".line-item.active, .ko-item.active").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".word-span.spoken").forEach(el => el.classList.remove("spoken"));
+
+    const enEl = document.getElementById(`en-item-${currentIndex}`);
+    const koEl = document.getElementById(`ko-item-${currentIndex}`);
+
+    if (enEl) {
+      enEl.classList.add("active");
+      enEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (koEl) {
+      koEl.classList.add("active");
+      koEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    const s = activeList[currentIndex];
+    document.getElementById("progressText").textContent = `${currentIndex + 1} / ${activeList.length}`;
+    document.getElementById("timeIndicator").textContent = `${formatTime(s.start)} ~ ${formatTime(s.end)}`;
+
+    updateControlUI();
+
+    if (autoPlay) {
+      player.currentTime = s.start;
+      startAudio();
+    } else if (isPlaying) {
+      player.currentTime = s.start;
+    }
+  }
+
+  function startAudio() {
+    const s = activeList[currentIndex];
+    if (!s) return;
+    if (player.currentTime < s.start || player.currentTime >= s.end) {
+      player.currentTime = s.start;
+    }
+    isPlaying = true;
+    player.play().catch(() => {});
+    updateControlUI();
+  }
+
+  function stopAudio() {
+    isPlaying = false;
+    player.pause();
+    updateControlUI();
+  }
+
+  function togglePlay() {
+    if (isPlaying) stopAudio();
+    else startAudio();
+  }
+
+  function toggleRepeatMode() {
+    repeatMode = repeatMode === "infinite" ? "none" : "infinite";
+    fiveCounter = 0;
+    updateControlUI();
+  }
+
+  function toggleFiveMode() {
+    repeatMode = repeatMode === "five" ? "none" : "five";
+    fiveCounter = 0;
+    updateControlUI();
+    if (repeatMode === "five" && !isPlaying) {
+      startAudio();
+    }
+  }
+
+  function toggleSaveSentence() {
+    const s = activeList[currentIndex];
+    if (!s) return;
+    const key = `${s._movieId}_${s.id}`;
+    const willSave = !savedMap[key];
+
+    if (willSave) {
+      savedMap[key] = { date: new Date().toISOString().slice(0, 10) };
+    } else {
+      delete savedMap[key];
+    }
+
+    localStorage.setItem("rosetta_saved_map", JSON.stringify(savedMap));
+    updateCounters();
+
+    const enMark = document.getElementById(`en-mark-${currentIndex}`);
+    if (enMark) enMark.textContent = willSave ? "🔖 저장됨" : "";
+
+    updateControlUI();
+  }
+
+  function updateControlUI() {
+    const btnPlay = document.getElementById("btnPlay");
+    btnPlay.classList.toggle("is-playing", isPlaying);
+    document.getElementById("playIcon").textContent = isPlaying ? "⏸" : "▶";
+    document.getElementById("playLabel").textContent = isPlaying ? "스톱" : "재생";
+
+    document.getElementById("btnRepeat").classList.toggle("is-repeat", repeatMode === "infinite");
+
+    const btnFive = document.getElementById("btnFive");
+    btnFive.classList.toggle("is-five", repeatMode === "five");
+    document.getElementById("fiveLabel").textContent =
+      repeatMode === "five" ? `5회 (${fiveCounter + 1}/5)` : "5회반복";
+
+    const s = activeList[currentIndex];
+    const isSaved = s ? !!savedMap[`${s._movieId}_${s.id}`] : false;
+    const btnSave = document.getElementById("btnSave");
+    btnSave.classList.toggle("is-saved", isSaved);
+    document.getElementById("saveLabel").textContent = isSaved ? "저장됨" : "저장";
+
+    const statusEl = document.getElementById("modeStatus");
+    if (repeatMode === "infinite") {
+      statusEl.textContent = "🔁 현재 문장 끝장 반복 중";
+    } else if (repeatMode === "five") {
+      statusEl.textContent = `5× 집중 반복 중 (${fiveCounter + 1} / 5회)`;
+    } else {
+      statusEl.textContent = "➡️ 연속 스크롤 재생";
+    }
+  }
+
+  player.addEventListener("timeupdate", () => {
+    if (!isPlaying) return;
+    const s = activeList[currentIndex];
+    if (!s) return;
+
+    const now = player.currentTime;
+    document.getElementById("timeIndicator").textContent = `${formatTime(now)} / ${formatTime(s.end)}`;
+
+    if (s.words && s.words.length > 0) {
+      s.words.forEach((w, wIdx) => {
+        const wEl = document.getElementById(`w-${currentIndex}-${wIdx}`);
+        if (wEl) {
+          wEl.classList.toggle("spoken", now >= w.start && now <= w.end + 0.08);
+        }
+      });
+    }
+
+    if (now >= s.end) {
+      if (repeatMode === "infinite") {
+        player.currentTime = s.start;
+        return;
+      }
+
+      if (repeatMode === "five") {
+        fiveCounter++;
+        if (fiveCounter < 5) {
+          updateControlUI();
+          player.currentTime = s.start;
+          return;
+        } else {
+          fiveCounter = 0;
+        }
+      }
+
+      if (currentIndex + 1 < activeList.length) {
+        selectSentence(currentIndex + 1, true);
+      } else {
+        stopAudio();
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    const key = e.key.toLowerCase();
+
+    if (key === "p" || e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (key === "r") {
+      e.preventDefault();
+      toggleRepeatMode();
+    } else if (key === "5" || key === "x") {
+      e.preventDefault();
+      toggleFiveMode();
+    } else if (key === "s") {
+      e.preventDefault();
+      toggleSaveSentence();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (currentIndex + 1 < activeList.length) selectSentence(currentIndex + 1, isPlaying);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (currentIndex > 0) selectSentence(currentIndex - 1, isPlaying);
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>
