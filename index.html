@@ -13,6 +13,8 @@
       --text-sub: #64748b;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
+      --pick: #059669;
+      --pick-soft: #d1fae5;
       --warn: #d97706;
       --warn-soft: #fef3c7;
       --save: #e11d48;
@@ -34,10 +36,10 @@
       color: var(--text-main);
     }
 
-    /* 전체 4단 그리드 구조 */
+    /* 4단 그리드: 헤더 / 영문창(6.5) / 번역창(3.5) / 제어창 */
     .app-shell {
       display: grid;
-      grid-template-rows: auto 1fr 1fr auto;
+      grid-template-rows: auto 6.5fr 3.5fr auto;
       height: 100dvh;
       max-width: 640px;
       margin: 0 auto;
@@ -47,12 +49,12 @@
 
     /* 1. 영화 제목 헤더 */
     .pane-header {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--surface);
       z-index: 10;
     }
@@ -60,38 +62,41 @@
     .brand-title {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
+      flex: 1;
     }
 
     .brand-badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 6px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     select {
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: var(--text-main);
       background: transparent;
       border: none;
       outline: none;
       cursor: pointer;
-      max-width: 210px;
+      width: 100%;
+      max-width: 190px;
       text-overflow: ellipsis;
     }
 
-    .header-actions {
+    .filter-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -99,34 +104,38 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text-sub);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
       transition: 0.15s;
+      white-space: nowrap;
     }
 
-    .filter-pill.active {
+    .filter-pill.active-all {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bfdbfe;
+    }
+
+    .filter-pill.active-pick {
+      background: var(--pick-soft);
+      color: var(--pick);
+      border-color: #a7f3d0;
+    }
+
+    .filter-pill.active-saved {
       background: var(--save-soft);
       color: var(--save);
       border-color: #fecdd3;
     }
 
-    .progress-pill {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      background: var(--bg);
-      padding: 5px 9px;
-      border-radius: 999px;
-    }
-
-    /* 2. 영문창 & 3. 번역창 공통 스타일 */
+    /* 2. 영문창 & 3. 번역창 공통 */
     .script-pane {
       position: relative;
       overflow-y: auto;
-      padding: 14px 16px 28px;
+      padding: 10px 14px 24px;
       scroll-behavior: smooth;
     }
 
@@ -136,7 +145,7 @@
     }
 
     .pane-ko {
-      background: #fafbfc;
+      background: #f8fafc;
     }
 
     .pane-label {
@@ -145,32 +154,32 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: var(--text-sub);
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(4px);
       padding: 3px 8px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       z-index: 5;
     }
 
     .pane-ko .pane-label {
-      background: rgba(250, 251, 252, 0.92);
+      background: rgba(248, 250, 252, 0.94);
     }
 
     .line-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    /* 삼성 녹음기 스타일의 문장 카드 */
+    /* 영문 문장 카드 */
     .line-item {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 12px;
       border: 1px solid transparent;
       cursor: pointer;
@@ -178,7 +187,7 @@
     }
 
     .line-item:hover {
-      background: rgba(15, 23, 42, 0.03);
+      background: rgba(15, 23, 42, 0.025);
     }
 
     .line-item.active {
@@ -191,7 +200,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 4px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-sub);
     }
 
@@ -200,15 +209,49 @@
       font-weight: 600;
     }
 
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .line-bookmark-dot {
       color: var(--save);
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+    }
+
+    /* 알짜배기 체크박스 영역 */
+    .pick-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.72rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pick-check-wrap.checked {
+      background: var(--pick-soft);
+      color: var(--pick);
+    }
+
+    .pick-check-wrap input[type="checkbox"] {
+      accent-color: var(--pick);
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      cursor: pointer;
     }
 
     .en-text {
-      font-size: 1.05rem;
-      line-height: 1.55;
+      font-size: 1.04rem;
+      line-height: 1.52;
       font-weight: 600;
       color: #1e293b;
       word-break: keep-all;
@@ -233,25 +276,40 @@
       text-underline-offset: 3px;
     }
 
-    .ko-text {
-      font-size: 0.98rem;
-      line-height: 1.55;
-      color: #334155;
+    /* 번역창 전용 컴팩트 아이템 (타임라인 없음) */
+    .ko-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .line-item.active .ko-text {
+    .ko-item.active {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .ko-text {
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: #475569;
+    }
+
+    .ko-item.active .ko-text {
       color: #0f172a;
       font-weight: 700;
     }
 
-    /* 4. 하단 제어창 (삼성 음성녹음 플로팅 캡슐 스타일) */
+    /* 4. 하단 제어창 */
     .pane-controls {
-      padding: 10px 14px 14px;
+      padding: 8px 14px 12px;
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       z-index: 15;
     }
 
@@ -259,7 +317,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-sub);
       padding: 0 6px;
     }
@@ -274,8 +332,8 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       background: #f1f5f9;
-      padding: 7px;
-      border-radius: 22px;
+      padding: 6px;
+      border-radius: 20px;
       border: 1px solid #e2e8f0;
     }
 
@@ -284,13 +342,13 @@
       border: none;
       background: #ffffff;
       color: var(--text-main);
-      border-radius: 16px;
-      padding: 10px 4px;
+      border-radius: 15px;
+      padding: 9px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
       transition: transform 0.1s, background 0.15s, color 0.15s;
@@ -301,24 +359,23 @@
     }
 
     .ctrl-icon {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       line-height: 1;
     }
 
     .ctrl-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
     }
 
     .ctrl-key {
-      font-size: 0.65rem;
+      font-size: 0.63rem;
       font-weight: 700;
       color: var(--text-sub);
       opacity: 0.85;
     }
 
-    /* 버튼 활성화 상태 */
     .ctrl-btn.is-playing {
       background: var(--accent);
       color: #ffffff;
@@ -348,41 +405,43 @@
     .empty-msg {
       text-align: center;
       color: var(--text-sub);
-      font-size: 0.9rem;
-      padding: 36px 12px;
+      font-size: 0.88rem;
+      padding: 28px 12px;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
 
 <div class="app-shell">
-  <!-- 1. 영화제목 창 -->
+  <!-- 1. 영화제목 & 필터 헤더 -->
   <header class="pane-header">
     <div class="brand-title">
       <span class="brand-badge">ROSETTA STONE</span>
-      <select id="movieSelect" onchange="changeMovie()">
-        <option value="ray_gunn_2026">Ray Gunn (2026)</option>
-      </select>
+      <select id="movieSelect" onchange="changeMovie()"></select>
     </div>
-    <div class="header-actions">
-      <button class="filter-pill" id="savedFilterBtn" onclick="toggleSavedFilter()">
-        🔖 저장됨 (<span id="savedCount">0</span>)
+    <div class="filter-group">
+      <button class="filter-pill active-all" id="filter-all" onclick="setFilterMode('all')">전체</button>
+      <button class="filter-pill" id="filter-picked" onclick="setFilterMode('picked')">
+        ☑ 알짜 (<span id="pickedCount">0</span>)
       </button>
-      <span class="progress-pill" id="progressText">0 / 0</span>
+      <button class="filter-pill" id="filter-saved" onclick="setFilterMode('saved')">
+        🔖 저장 (<span id="savedCount">0</span>)
+      </button>
     </div>
   </header>
 
-  <!-- 2. 영문 스크립트 창 -->
+  <!-- 2. 영문 스크립트 창 (넓은 영역) -->
   <section class="script-pane pane-en" id="enPane">
-    <div class="pane-label">ENGLISH SCRIPT · 터치 시 즉시 이동</div>
+    <div class="pane-label">ENGLISH SCRIPT · 문장 터치 시 이동 / ☑ 알짜 선별</div>
     <div class="line-list" id="enList">
       <div class="empty-msg">대본 데이터를 불러오는 중...</div>
     </div>
   </section>
 
-  <!-- 3. 한글 번역본 창 -->
+  <!-- 3. 한글 번역본 창 (타임라인 없는 컴팩트 보조 창) -->
   <section class="script-pane pane-ko" id="koPane">
-    <div class="pane-label">KOREAN TRANSLATION · 한글 번역</div>
+    <div class="pane-label">KOREAN TRANSLATION</div>
     <div class="line-list" id="koList">
       <div class="empty-msg">번역 데이터를 준비하는 중...</div>
     </div>
@@ -391,8 +450,8 @@
   <!-- 4. 제어창 -->
   <footer class="pane-controls">
     <div class="status-strip">
-      <span id="timeIndicator">00:00.0</span>
-      <span class="mode-indicator" id="modeStatus">일반 연속 재생</span>
+      <span><strong id="progressText">0 / 0</strong> · <span id="timeIndicator">00:00.0</span></span>
+      <span class="mode-indicator" id="modeStatus">➡️ 연속 스크롤 재생</span>
     </div>
 
     <div class="control-capsule">
@@ -412,14 +471,14 @@
 
       <!-- 5회 반복 (5 / X) -->
       <button class="ctrl-btn" id="btnFive" onclick="toggleFiveMode()">
-        <span class="ctrl-icon" id="fiveIcon">5×</span>
+        <span class="ctrl-icon">5×</span>
         <span class="ctrl-label" id="fiveLabel">5회반복</span>
         <span class="ctrl-key">[5 / X]</span>
       </button>
 
       <!-- 저장 (S) -->
       <button class="ctrl-btn" id="btnSave" onclick="toggleSaveSentence()">
-        <span class="ctrl-icon" id="saveIcon">🔖</span>
+        <span class="ctrl-icon">🔖</span>
         <span class="ctrl-label" id="saveLabel">저장</span>
         <span class="ctrl-key">[S]</span>
       </button>
@@ -430,8 +489,9 @@
 <audio id="player" preload="auto"></audio>
 
 <script>
+  // ★ 새 영화를 추가할 때는 아래 배열에 { id: "파일명", title: "표시될 제목" } 형태로 한 줄씩 추가하세요.
   const MOVIES = [
-    { id: "ray_gunn_2026", title: "Ray Gunn (2026)" }
+    { id: "ray_gunn_2026", title: "레이건 (Ray Gunn, 2026)" }
   ];
 
   const player = document.getElementById("player");
@@ -440,12 +500,24 @@
   let currentIndex = 0;
 
   let isPlaying = false;
-  let repeatMode = "none"; // 'none' | 'infinite' | 'five'
+  let repeatMode = "none";   // 'none' | 'infinite' | 'five'
   let fiveCounter = 0;
-  let onlySavedFilter = false;
+  let filterMode = "all";    // 'all' | 'picked' | 'saved'
 
+  let pickedMap = JSON.parse(localStorage.getItem("rosetta_picked_map") || "{}");
   let savedMap = JSON.parse(localStorage.getItem("rosetta_saved_map") || "{}");
   let bookmarkMap = JSON.parse(localStorage.getItem("rosetta_bookmarks") || "{}");
+
+  function populateMovieSelect() {
+    const sel = document.getElementById("movieSelect");
+    sel.innerHTML = "";
+    MOVIES.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.title;
+      sel.appendChild(opt);
+    });
+  }
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return "00:00.0";
@@ -454,14 +526,16 @@
     return `${String(m).padStart(2, "0")}:${s}`;
   }
 
-  function updateSavedCounter() {
+  function updateCounters() {
     const movieId = document.getElementById("movieSelect").value;
-    const count = Object.keys(savedMap).filter(k => k.startsWith(`${movieId}_`)).length;
-    document.getElementById("savedCount").textContent = count;
+    const pickedCnt = Object.keys(pickedMap).filter(k => k.startsWith(`${movieId}_`)).length;
+    const savedCnt = Object.keys(savedMap).filter(k => k.startsWith(`${movieId}_`)).length;
+    document.getElementById("pickedCount").textContent = pickedCnt;
+    document.getElementById("savedCount").textContent = savedCnt;
   }
 
   function saveProgressBookmark() {
-    if (!onlySavedFilter && activeList[currentIndex]) {
+    if (filterMode === "all" && activeList[currentIndex]) {
       const movieId = document.getElementById("movieSelect").value;
       bookmarkMap[movieId] = activeList[currentIndex].id;
       localStorage.setItem("rosetta_bookmarks", JSON.stringify(bookmarkMap));
@@ -489,8 +563,9 @@
   }
 
   async function init() {
+    populateMovieSelect();
     const movieId = MOVIES[0].id;
-    updateSavedCounter();
+    updateCounters();
     const data = await loadMovieData(movieId);
     if (data) {
       buildList(true);
@@ -499,19 +574,28 @@
 
   async function changeMovie() {
     stopAudio();
-    onlySavedFilter = false;
-    document.getElementById("savedFilterBtn").classList.remove("active");
+    filterMode = "all";
+    updateFilterUI();
     const movieId = document.getElementById("movieSelect").value;
-    updateSavedCounter();
+    updateCounters();
     const data = await loadMovieData(movieId);
     if (data) buildList(true);
   }
 
-  function toggleSavedFilter() {
+  function setFilterMode(mode) {
     stopAudio();
-    onlySavedFilter = !onlySavedFilter;
-    document.getElementById("savedFilterBtn").classList.toggle("active", onlySavedFilter);
-    buildList(false);
+    filterMode = mode;
+    updateFilterUI();
+    buildList(mode === "all");
+  }
+
+  function updateFilterUI() {
+    document.getElementById("filter-all").className =
+      "filter-pill" + (filterMode === "all" ? " active-all" : "");
+    document.getElementById("filter-picked").className =
+      "filter-pill" + (filterMode === "picked" ? " active-pick" : "");
+    document.getElementById("filter-saved").className =
+      "filter-pill" + (filterMode === "saved" ? " active-saved" : "");
   }
 
   function buildList(restoreBookmark = false) {
@@ -519,7 +603,10 @@
     const ds = allDatasets[movieId];
     if (!ds) return;
 
-    if (onlySavedFilter) {
+    if (filterMode === "picked") {
+      activeList = ds.sentences.filter(s => pickedMap[`${movieId}_${s.id}`]);
+      currentIndex = 0;
+    } else if (filterMode === "saved") {
       activeList = ds.sentences.filter(s => savedMap[`${movieId}_${s.id}`]);
       currentIndex = 0;
     } else {
@@ -531,273 +618,3 @@
         currentIndex = 0;
       }
     }
-
-    const targetSrc = `audio/${movieId}.mp3`;
-    if (!player.src.endsWith(targetSrc)) {
-      player.src = targetSrc;
-    }
-
-    renderLists();
-    selectSentence(currentIndex, false);
-  }
-
-  function renderLists() {
-    const enList = document.getElementById("enList");
-    const koList = document.getElementById("koList");
-    enList.innerHTML = "";
-    koList.innerHTML = "";
-
-    if (activeList.length === 0) {
-      enList.innerHTML = `<div class="empty-msg">${onlySavedFilter ? "저장된 복습 문장이 없습니다. 듣다가 [저장(S)]을 눌러보세요." : "표시할 대본이 없습니다."}</div>`;
-      koList.innerHTML = `<div class="empty-msg">-</div>`;
-      return;
-    }
-
-    activeList.forEach((s, idx) => {
-      const isSaved = !!savedMap[`${s._movieId}_${s.id}`];
-
-      // 영문 아이템
-      const enItem = document.createElement("div");
-      enItem.className = "line-item";
-      enItem.id = `en-item-${idx}`;
-      enItem.onclick = () => selectSentence(idx, true);
-
-      const wordsHtml = (s.words && s.words.length > 0)
-        ? s.words.map((w, wIdx) => `<span class="word-span" id="w-${idx}-${wIdx}">${w.word}</span>`).join(" ")
-        : s.en;
-
-      enItem.innerHTML = `
-        <div class="line-meta">
-          <span class="line-time">#${idx + 1} · ${formatTime(s.start)}</span>
-          <span class="line-bookmark-dot" id="en-mark-${idx}">${isSaved ? "🔖 저장됨" : ""}</span>
-        </div>
-        <div class="en-text">${wordsHtml}</div>
-      `;
-      enList.appendChild(enItem);
-
-      // 한글 번역 아이템
-      const koItem = document.createElement("div");
-      koItem.className = "line-item";
-      koItem.id = `ko-item-${idx}`;
-      koItem.onclick = () => selectSentence(idx, true);
-      koItem.innerHTML = `
-        <div class="line-meta">
-          <span class="line-time">#${idx + 1}</span>
-          <span class="line-bookmark-dot" id="ko-mark-${idx}">${isSaved ? "🔖" : ""}</span>
-        </div>
-        <div class="ko-text">${s.ko || "(번역 없음)"}</div>
-      `;
-      koList.appendChild(koItem);
-    });
-  }
-
-  function selectSentence(idx, autoPlay = false) {
-    if (activeList.length === 0) return;
-    currentIndex = Math.max(0, Math.min(idx, activeList.length - 1));
-    fiveCounter = 0;
-    saveProgressBookmark();
-
-    // 기존 하이라이트 제거
-    document.querySelectorAll(".line-item.active").forEach(el => el.classList.remove("active"));
-    document.querySelectorAll(".word-span.spoken").forEach(el => el.classList.remove("spoken"));
-
-    const enEl = document.getElementById(`en-item-${currentIndex}`);
-    const koEl = document.getElementById(`ko-item-${currentIndex}`);
-
-    if (enEl) {
-      enEl.classList.add("active");
-      enEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    if (koEl) {
-      koEl.classList.add("active");
-      koEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    const s = activeList[currentIndex];
-    document.getElementById("progressText").textContent = `${currentIndex + 1} / ${activeList.length}`;
-    document.getElementById("timeIndicator").textContent = `${formatTime(s.start)} ~ ${formatTime(s.end)}`;
-
-    updateControlUI();
-
-    if (autoPlay) {
-      player.currentTime = s.start;
-      startAudio();
-    } else if (isPlaying) {
-      player.currentTime = s.start;
-    }
-  }
-
-  function startAudio() {
-    const s = activeList[currentIndex];
-    if (!s) return;
-    if (player.currentTime < s.start || player.currentTime >= s.end) {
-      player.currentTime = s.start;
-    }
-    isPlaying = true;
-    player.play().catch(() => {});
-    updateControlUI();
-  }
-
-  function stopAudio() {
-    isPlaying = false;
-    player.pause();
-    updateControlUI();
-  }
-
-  // 제어 1: 스톱 / 재생 (P)
-  function togglePlay() {
-    if (isPlaying) stopAudio();
-    else startAudio();
-  }
-
-  // 제어 2: 무한 반복 (R)
-  function toggleRepeatMode() {
-    repeatMode = repeatMode === "infinite" ? "none" : "infinite";
-    fiveCounter = 0;
-    updateControlUI();
-  }
-
-  // 제어 3: 5회 반복 (5 / X)
-  function toggleFiveMode() {
-    repeatMode = repeatMode === "five" ? "none" : "five";
-    fiveCounter = 0;
-    updateControlUI();
-    if (repeatMode === "five" && !isPlaying) {
-      startAudio();
-    }
-  }
-
-  // 제어 4: 저장 (S)
-  function toggleSaveSentence() {
-    const s = activeList[currentIndex];
-    if (!s) return;
-    const key = `${s._movieId}_${s.id}`;
-    const willSave = !savedMap[key];
-
-    if (willSave) {
-      savedMap[key] = { date: new Date().toISOString().slice(0, 10) };
-    } else {
-      delete savedMap[key];
-    }
-
-    localStorage.setItem("rosetta_saved_map", JSON.stringify(savedMap));
-    updateSavedCounter();
-
-    const enMark = document.getElementById(`en-mark-${currentIndex}`);
-    const koMark = document.getElementById(`ko-mark-${currentIndex}`);
-    if (enMark) enMark.textContent = willSave ? "🔖 저장됨" : "";
-    if (koMark) koMark.textContent = willSave ? "🔖" : "";
-
-    updateControlUI();
-  }
-
-  function updateControlUI() {
-    // 재생/스톱 버튼
-    const btnPlay = document.getElementById("btnPlay");
-    btnPlay.classList.toggle("is-playing", isPlaying);
-    document.getElementById("playIcon").textContent = isPlaying ? "⏸" : "▶";
-    document.getElementById("playLabel").textContent = isPlaying ? "스톱" : "재생";
-
-    // 반복 버튼
-    document.getElementById("btnRepeat").classList.toggle("is-repeat", repeatMode === "infinite");
-
-    // 5회 반복 버튼
-    const btnFive = document.getElementById("btnFive");
-    btnFive.classList.toggle("is-five", repeatMode === "five");
-    document.getElementById("fiveLabel").textContent =
-      repeatMode === "five" ? `5회 (${fiveCounter + 1}/5)` : "5회반복";
-
-    // 저장 버튼
-    const s = activeList[currentIndex];
-    const isSaved = s ? !!savedMap[`${s._movieId}_${s.id}`] : false;
-    const btnSave = document.getElementById("btnSave");
-    btnSave.classList.toggle("is-saved", isSaved);
-    document.getElementById("saveLabel").textContent = isSaved ? "저장됨" : "저장";
-
-    // 상단 상태 메시지
-    const statusEl = document.getElementById("modeStatus");
-    if (repeatMode === "infinite") {
-      statusEl.textContent = "🔁 현재 문장 끝장 반복 중";
-    } else if (repeatMode === "five") {
-      statusEl.textContent = `5× 집중 반복 중 (${fiveCounter + 1} / 5회)`;
-    } else {
-      statusEl.textContent = "➡️ 연속 스크롤 재생";
-    }
-  }
-
-  // 오디오 실시간 동기화
-  player.addEventListener("timeupdate", () => {
-    if (!isPlaying) return;
-    const s = activeList[currentIndex];
-    if (!s) return;
-
-    const now = player.currentTime;
-    document.getElementById("timeIndicator").textContent = `${formatTime(now)} / ${formatTime(s.end)}`;
-
-    // 단어별 실시간 밑줄 하이라이트
-    if (s.words && s.words.length > 0) {
-      s.words.forEach((w, wIdx) => {
-        const wEl = document.getElementById(`w-${currentIndex}-${wIdx}`);
-        if (wEl) {
-          wEl.classList.toggle("spoken", now >= w.start && now <= w.end + 0.08);
-        }
-      });
-    }
-
-    // 문장 끝 도달 시 처리
-    if (now >= s.end) {
-      if (repeatMode === "infinite") {
-        player.currentTime = s.start;
-        return;
-      }
-
-      if (repeatMode === "five") {
-        fiveCounter++;
-        if (fiveCounter < 5) {
-          updateControlUI();
-          player.currentTime = s.start;
-          return;
-        } else {
-          fiveCounter = 0;
-        }
-      }
-
-      // 다음 문장으로 자동 스크롤 및 재생
-      if (currentIndex + 1 < activeList.length) {
-        selectSentence(currentIndex + 1, true);
-      } else {
-        stopAudio();
-      }
-    }
-  });
-
-  // 키보드 단축키 (P, R, 5/X, S, 위/아래 화살표)
-  document.addEventListener("keydown", (e) => {
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-    const key = e.key.toLowerCase();
-
-    if (key === "p" || e.code === "Space") {
-      e.preventDefault();
-      togglePlay();
-    } else if (key === "r") {
-      e.preventDefault();
-      toggleRepeatMode();
-    } else if (key === "5" || key === "x") {
-      e.preventDefault();
-      toggleFiveMode();
-    } else if (key === "s") {
-      e.preventDefault();
-      toggleSaveSentence();
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (currentIndex + 1 < activeList.length) selectSentence(currentIndex + 1, isPlaying);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (currentIndex > 0) selectSentence(currentIndex - 1, isPlaying);
-    }
-  });
-
-  init();
-</script>
-</body>
-</html>
