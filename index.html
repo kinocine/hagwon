@@ -3,559 +3,468 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HAGWON - 영화 영어 끝장 반복 학습기</title>
+  <title>ROSETTA STONE - 로제타스톤 영화 영어 학습기</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-sub: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --success: #10b981;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-    header {
-      background: #020617;
-      padding: 12px 16px;
-      border-bottom: 1px solid #1e293b;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .logo {
-      font-weight: 800;
-      font-size: 1.1rem;
-      letter-spacing: 0.5px;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    select, button {
-      font-family: inherit;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    select {
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 10px;
-      font-size: 0.9rem;
-      border: 1px solid #334155;
-      max-width: 190px;
-    }
-    .container {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 14px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #020617;
-      padding: 5px;
-      border-radius: 12px;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .tab-btn.active {
-      background: var(--card);
-      color: var(--accent);
-    }
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-    .badge {
-      background: var(--card-sub);
-      color: var(--text);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .badge.weak { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .stage-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px 16px;
-      min-height: 200px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      border: 1px solid #334155;
-      position: relative;
-    }
-    .blind-cover {
-      width: 100%;
-      padding: 36px 16px;
-      background: #0f172a;
-      border: 1px dashed #475569;
-      border-radius: 12px;
-      color: var(--muted);
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .words-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      line-height: 1.6;
-    }
-    .word-chip {
-      font-size: 1.35rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.04);
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-    .word-chip.active-word {
-      background: var(--accent);
-      color: #020617;
-    }
-    .word-chip.snowball-in {
-      background: rgba(56, 189, 248, 0.22);
-      border: 1px solid var(--accent);
-    }
-    .word-chip.snowball-dim {
-      opacity: 0.32;
-    }
-    .ko-sub {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-    .controls-main {
-      display: grid;
-      grid-template-columns: 1fr 2fr 1fr;
-      gap: 8px;
-    }
-    .btn {
-      background: var(--card);
-      color: var(--text);
-      padding: 13px 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      border: 1px solid #334155;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--accent);
-      color: #020617;
-      border: none;
-      font-size: 1.02rem;
-    }
-    .btn-primary.playing {
-      background: var(--success);
-      color: #020617;
-    }
-    .btn-warn {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .sub-panel {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
-      border: 1px solid #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .panel-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-    }
-    .mini-btn {
-      background: var(--card-sub);
-      color: var(--text);
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .mini-btn.on {
-      background: var(--accent);
-      color: #020617;
-    }
-    .edit-box {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-    .edit-box.open { display: flex; }
-    input[type="text"], input[type="url"] {
-      width: 100%;
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid #475569;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.9rem;
-    }
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.45;
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --save: #e11d48;
+      --save-soft: #ffe4e6;
     }
 
-    /* 하단 관련 사이트 핫키 바 */
-    .hotkey-footer {
-      background: #020617;
-      border-top: 1px solid #1e293b;
-      padding: 12px 14px;
-      margin-top: auto;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    .hotkey-inner {
-      max-width: 680px;
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SamsungOne", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* 전체 4단 그리드 구조 */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr 1fr auto;
+      height: 100dvh;
+      max-width: 640px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--surface);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.06);
     }
-    .hotkey-bar {
+
+    /* 1. 영화 제목 헤더 */
+    .pane-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      background: var(--surface);
+      z-index: 10;
     }
-    .hotkey-list {
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    select {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      max-width: 210px;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
-    .hotkey-chip {
-      display: inline-flex;
-      align-items: center;
-      background: var(--card);
-      color: var(--text);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 0.78rem;
       font-weight: 700;
-      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
       transition: 0.15s;
     }
-    .hotkey-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+
+    .filter-pill.active {
+      background: var(--save-soft);
+      color: var(--save);
+      border-color: #fecdd3;
     }
-    .hotkey-manager {
-      display: none;
+
+    .progress-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: var(--bg);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    /* 2. 영문창 & 3. 번역창 공통 스타일 */
+    .script-pane {
+      position: relative;
+      overflow-y: auto;
+      padding: 14px 16px 28px;
+      scroll-behavior: smooth;
+    }
+
+    .pane-en {
+      border-bottom: 2px solid var(--border);
+      background: #ffffff;
+    }
+
+    .pane-ko {
+      background: #fafbfc;
+    }
+
+    .pane-label {
+      position: sticky;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      z-index: 5;
+    }
+
+    .pane-ko .pane-label {
+      background: rgba(250, 251, 252, 0.92);
+    }
+
+    .line-list {
+      display: flex;
       flex-direction: column;
       gap: 8px;
-      background: var(--card);
-      padding: 12px;
+    }
+
+    /* 삼성 녹음기 스타일의 문장 카드 */
+    .line-item {
+      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid #334155;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .hotkey-manager.open { display: flex; }
-    .hotkey-edit-row {
-      display: grid;
-      grid-template-columns: 1fr 2fr auto auto;
-      gap: 6px;
-      align-items: center;
+
+    .line-item:hover {
+      background: rgba(15, 23, 42, 0.03);
     }
-    .hotkey-add-row {
-      display: grid;
-      grid-template-columns: 1fr 2fr auto;
-      gap: 6px;
+
+    .line-item.active {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .line-meta {
+      display: flex;
       align-items: center;
-      padding-top: 6px;
-      border-top: 1px dashed #475569;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+
+    .line-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .line-bookmark-dot {
+      color: var(--save);
+      font-weight: 800;
+      font-size: 0.75rem;
+    }
+
+    .en-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #1e293b;
+      word-break: keep-all;
+    }
+
+    .line-item.active .en-text {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .word-span {
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background 0.08s, color 0.08s;
+    }
+
+    .word-span.spoken {
+      background: #dbeafe;
+      color: #1d4ed8;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .ko-text {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .line-item.active .ko-text {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    /* 4. 하단 제어창 (삼성 음성녹음 플로팅 캡슐 스타일) */
+    .pane-controls {
+      padding: 10px 14px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      padding: 0 6px;
+    }
+
+    .mode-indicator {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .control-capsule {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 7px;
+      border-radius: 22px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .ctrl-btn {
+      font-family: inherit;
+      border: none;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: transform 0.1s, background 0.15s, color 0.15s;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-icon {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .ctrl-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ctrl-key {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      opacity: 0.85;
+    }
+
+    /* 버튼 활성화 상태 */
+    .ctrl-btn.is-playing {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .ctrl-btn.is-playing .ctrl-key {
+      color: #dbeafe;
+    }
+
+    .ctrl-btn.is-repeat {
+      background: var(--warn-soft);
+      color: var(--warn);
+      box-shadow: inset 0 0 0 1.5px #f59e0b;
+    }
+
+    .ctrl-btn.is-five {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1.5px #3b82f6;
+    }
+
+    .ctrl-btn.is-saved {
+      background: var(--save-soft);
+      color: var(--save);
+      box-shadow: inset 0 0 0 1.5px #f43f5e;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      padding: 36px 12px;
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">🎬 HAGWON</div>
-  <select id="movieSelect" onchange="changeMovie()">
-    <option value="ray_gunn_2026">Ray Gunn (2026)</option>
-  </select>
-</header>
-
-<div class="container">
-  <!-- 학습 모드 선택 -->
-  <div class="mode-tabs">
-    <button class="tab-btn active" id="tab-movie" onclick="setStudyMode('movie')">작품 집중</button>
-    <button class="tab-btn" id="tab-shuffle" onclick="setStudyMode('shuffle')">전체 셔플</button>
-    <button class="tab-btn" id="tab-weak" onclick="setStudyMode('weak')">약점 복습 (<span id="weakCount">0</span>)</button>
-  </div>
-
-  <!-- 상태 표시줄 -->
-  <div class="status-bar">
-    <span id="progressText">문장 0 / 0</span>
-    <div>
-      <span class="badge" id="loopCountBadge">반복 0회</span>
-      <span class="badge weak" id="weakBadge" style="display:none;">약점 등록됨</span>
+<div class="app-shell">
+  <!-- 1. 영화제목 창 -->
+  <header class="pane-header">
+    <div class="brand-title">
+      <span class="brand-badge">ROSETTA STONE</span>
+      <select id="movieSelect" onchange="changeMovie()">
+        <option value="ray_gunn_2026">Ray Gunn (2026)</option>
+      </select>
     </div>
-  </div>
-
-  <!-- 메인 대본 무대 -->
-  <div class="stage-card">
-    <div id="blindCover" class="blind-cover" style="display:none;" onclick="revealText()">
-      🙈 블라인드 듣기 모드<br><small>귀로 먼저 듣고 화면을 터치하면 대본이 열립니다</small>
+    <div class="header-actions">
+      <button class="filter-pill" id="savedFilterBtn" onclick="toggleSavedFilter()">
+        🔖 저장됨 (<span id="savedCount">0</span>)
+      </button>
+      <span class="progress-pill" id="progressText">0 / 0</span>
     </div>
-    <div id="sentenceArea" style="width:100%;">
-      <div class="words-wrap" id="wordsWrap">대본 데이터를 불러오는 중...</div>
-      <div class="ko-sub" id="koSub"></div>
+  </header>
+
+  <!-- 2. 영문 스크립트 창 -->
+  <section class="script-pane pane-en" id="enPane">
+    <div class="pane-label">ENGLISH SCRIPT · 터치 시 즉시 이동</div>
+    <div class="line-list" id="enList">
+      <div class="empty-msg">대본 데이터를 불러오는 중...</div>
     </div>
-  </div>
+  </section>
 
-  <!-- 핵심 재생 컨트롤 -->
-  <div class="controls-main">
-    <button class="btn" onclick="prevSentence()">◀ 이전</button>
-    <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ 재생 시작</button>
-    <button class="btn" onclick="nextSentence()">다음 ▶</button>
-  </div>
+  <!-- 3. 한글 번역본 창 -->
+  <section class="script-pane pane-ko" id="koPane">
+    <div class="pane-label">KOREAN TRANSLATION · 한글 번역</div>
+    <div class="line-list" id="koList">
+      <div class="empty-msg">번역 데이터를 준비하는 중...</div>
+    </div>
+  </section>
 
-  <!-- 스노우볼 / 블라인드 / 약점 체크 -->
-  <div class="controls-grid">
-    <button class="btn btn-warn" id="snowballBtn" onclick="toggleSnowball()">❄️ 스노우볼 OFF</button>
-    <button class="btn" id="blindBtn" onclick="toggleBlind()">👁️ 자막 보임</button>
-    <button class="btn btn-danger" id="weakBtn" onclick="toggleWeak()">⭐ 약점 체크</button>
-  </div>
-
-  <!-- 세부 제어 및 실시간 싱크/오탈자 보정 패널 -->
-  <div class="sub-panel">
-    <!-- 진도 방식 선택 추가 -->
-    <div class="panel-row">
-      <span>진행 방식</span>
-      <div>
-        <button class="mini-btn on" id="flow-inf" onclick="setFlowMode(0)">🔁 끝장 반복</button>
-        <button class="mini-btn" id="flow-1" onclick="setFlowMode(1)">➡️ 1회 자동넘김</button>
-        <button class="mini-btn" id="flow-2" onclick="setFlowMode(2)">➡️ 2회 자동넘김</button>
-      </div>
+  <!-- 4. 제어창 -->
+  <footer class="pane-controls">
+    <div class="status-strip">
+      <span id="timeIndicator">00:00.0</span>
+      <span class="mode-indicator" id="modeStatus">일반 연속 재생</span>
     </div>
 
-    <div class="panel-row">
-      <span>재생 속도</span>
-      <div>
-        <button class="mini-btn" onclick="setSpeed(0.6)">0.6x</button>
-        <button class="mini-btn" onclick="setSpeed(0.8)">0.8x</button>
-        <button class="mini-btn on" id="spd-1" onclick="setSpeed(1.0)">1.0x</button>
-        <button class="mini-btn" onclick="setSpeed(1.2)">1.2x</button>
-      </div>
-    </div>
+    <div class="control-capsule">
+      <!-- 스톱 / 재생 (P) -->
+      <button class="ctrl-btn" id="btnPlay" onclick="togglePlay()">
+        <span class="ctrl-icon" id="playIcon">▶</span>
+        <span class="ctrl-label" id="playLabel">재생</span>
+        <span class="ctrl-key">[P]</span>
+      </button>
 
-    <div class="panel-row">
-      <span>구간 미세 조정 (<span id="timeRangeText">0.00s ~ 0.00s</span>)</span>
-      <div>
-        <button class="mini-btn" onclick="adjustTime('start', -0.15)">앞 -0.15s</button>
-        <button class="mini-btn" onclick="adjustTime('start', 0.15)">앞 +0.15s</button>
-        <button class="mini-btn" onclick="adjustTime('end', -0.15)">뒤 -0.15s</button>
-        <button class="mini-btn" onclick="adjustTime('end', 0.15)">뒤 +0.15s</button>
-      </div>
-    </div>
+      <!-- 무한 반복 (R) -->
+      <button class="ctrl-btn" id="btnRepeat" onclick="toggleRepeatMode()">
+        <span class="ctrl-icon">🔁</span>
+        <span class="ctrl-label">반복</span>
+        <span class="ctrl-key">[R]</span>
+      </button>
 
-    <div class="panel-row">
-      <span>대본 교정 & 기록</span>
-      <div>
-        <button class="mini-btn" onclick="toggleEditBox()">✏️ 대본 수정</button>
-        <button class="mini-btn" onclick="downloadUpdatedJson()">💾 JSON 저장</button>
-        <button class="mini-btn" onclick="exportProgress()">📤 학습백업</button>
-      </div>
-    </div>
+      <!-- 5회 반복 (5 / X) -->
+      <button class="ctrl-btn" id="btnFive" onclick="toggleFiveMode()">
+        <span class="ctrl-icon" id="fiveIcon">5×</span>
+        <span class="ctrl-label" id="fiveLabel">5회반복</span>
+        <span class="ctrl-key">[5 / X]</span>
+      </button>
 
-    <div class="edit-box" id="editBox">
-      <input type="text" id="editEnInput" placeholder="영어 대본 수정" />
-      <input type="text" id="editKoInput" placeholder="한국어 뜻 입력 (선택)" />
-      <button class="mini-btn on" onclick="saveSentenceEdit()">수정 내용 반영하기</button>
+      <!-- 저장 (S) -->
+      <button class="ctrl-btn" id="btnSave" onclick="toggleSaveSentence()">
+        <span class="ctrl-icon" id="saveIcon">🔖</span>
+        <span class="ctrl-label" id="saveLabel">저장</span>
+        <span class="ctrl-key">[S]</span>
+      </button>
     </div>
-
-    <div class="hint">
-      💡 <b>진도 팁:</b> 평소엔 <b>[➡️ 1회/2회 자동넘김]</b>으로 전체 흐름을 쭉 듣고, 안 들리는 문장에서만 <b>[🔁 끝장 반복]</b>이나 <b>단어 터치</b>를 쓰면 진도가 막히지 않습니다.<br>
-      💡 <b>스노우볼 모드:</b> 특정 문장 하나를 1단어 → 2단어 → 3단어 순으로 늘려가며 연음을 파악할 때 켜세요.
-    </div>
-  </div>
+  </footer>
 </div>
-
-<!-- 하단 관련 사이트 핫키 푸터 -->
-<footer class="hotkey-footer">
-  <div class="hotkey-inner">
-    <div class="hotkey-bar">
-      <div class="hotkey-list" id="hotkeyList"></div>
-      <button class="mini-btn" onclick="toggleHotkeyManager()">⚙️ 핫키 관리</button>
-    </div>
-
-    <div class="hotkey-manager" id="hotkeyManager">
-      <div style="font-size:0.82rem; font-weight:700; color:var(--accent);">🔗 관련 사이트 핫키 수정 / 삭제 / 추가</div>
-      <div id="hotkeyEditRows" style="display:flex; flex-direction:column; gap:6px;"></div>
-      <div class="hotkey-add-row">
-        <input type="text" id="newHotkeyName" placeholder="이름 (예: 위스퍼)" />
-        <input type="url" id="newHotkeyUrl" placeholder="https://..." />
-        <button class="mini-btn on" onclick="addHotkey()">+ 추가</button>
-      </div>
-    </div>
-  </div>
-</footer>
 
 <audio id="player" preload="auto"></audio>
 
 <script>
-  // 등록된 영화 목록
   const MOVIES = [
     { id: "ray_gunn_2026", title: "Ray Gunn (2026)" }
   ];
 
-  // 하단 관련 사이트 기본 핫키
-  const DEFAULT_HOTKEYS = [
-    { name: "변환", url: "https://online-audio-converter.com/ko/" },
-    { name: "코랩", url: "https://colab.research.google.com/?hl=ko" }
-  ];
-
-  let hotkeys = JSON.parse(localStorage.getItem("hagwon_hotkeys") || "null") || [...DEFAULT_HOTKEYS];
-
-  function saveHotkeys() {
-    localStorage.setItem("hagwon_hotkeys", JSON.stringify(hotkeys));
-    renderHotkeys();
-  }
-
-  function renderHotkeys() {
-    const listEl = document.getElementById("hotkeyList");
-    listEl.innerHTML = "";
-    hotkeys.forEach(item => {
-      const a = document.createElement("a");
-      a.className = "hotkey-chip";
-      a.href = item.url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = `[${item.name}]`;
-      listEl.appendChild(a);
-    });
-
-    const editRowsEl = document.getElementById("hotkeyEditRows");
-    editRowsEl.innerHTML = "";
-    hotkeys.forEach((item, idx) => {
-      const row = document.createElement("div");
-      row.className = "hotkey-edit-row";
-      row.innerHTML = `
-        <input type="text" id="hk-name-${idx}" value="${item.name.replace(/"/g, '&quot;')}" placeholder="이름" />
-        <input type="url" id="hk-url-${idx}" value="${item.url.replace(/"/g, '&quot;')}" placeholder="URL" />
-        <button class="mini-btn on" onclick="updateHotkey(${idx})">수정</button>
-        <button class="mini-btn" style="background:rgba(239,68,68,0.25);color:#fca5a5;" onclick="deleteHotkey(${idx})">삭제</button>
-      `;
-      editRowsEl.appendChild(row);
-    });
-  }
-
-  function toggleHotkeyManager() {
-    document.getElementById("hotkeyManager").classList.toggle("open");
-  }
-
-  function addHotkey() {
-    const name = document.getElementById("newHotkeyName").value.trim();
-    const url = document.getElementById("newHotkeyUrl").value.trim();
-    if (!name || !url) return alert("이름과 URL을 모두 입력해주세요.");
-    hotkeys.push({ name, url });
-    document.getElementById("newHotkeyName").value = "";
-    document.getElementById("newHotkeyUrl").value = "";
-    saveHotkeys();
-  }
-
-  function updateHotkey(idx) {
-    const name = document.getElementById(`hk-name-${idx}`).value.trim();
-    const url = document.getElementById(`hk-url-${idx}`).value.trim();
-    if (!name || !url) return alert("이름과 URL을 비울 수 없습니다.");
-    hotkeys[idx] = { name, url };
-    saveHotkeys();
-  }
-
-  function deleteHotkey(idx) {
-    hotkeys.splice(idx, 1);
-    saveHotkeys();
-  }
-
-  // 오디오 학습기 핵심 로직
   const player = document.getElementById("player");
   let allDatasets = {};
   let activeList = [];
   let currentIndex = 0;
-  let studyMode = "movie";   // 'movie' | 'shuffle' | 'weak'
-  let autoNextLoops = 0;     // 0: 무한반복, 1: 1회 후 다음, 2: 2회 후 다음
+
   let isPlaying = false;
-  let loopCount = 0;
+  let repeatMode = "none"; // 'none' | 'infinite' | 'five'
+  let fiveCounter = 0;
+  let onlySavedFilter = false;
 
-  let selectedWordIdx = null;
-  let snowballMode = false;
-  let snowballLimit = 1;
-  let snowballSubLoops = 0;
-  let blindMode = false;
+  let savedMap = JSON.parse(localStorage.getItem("rosetta_saved_map") || "{}");
+  let bookmarkMap = JSON.parse(localStorage.getItem("rosetta_bookmarks") || "{}");
 
-  let weakMap = JSON.parse(localStorage.getItem("hagwon_weak_map") || "{}");
-  let bookmarkMap = JSON.parse(localStorage.getItem("hagwon_bookmarks") || "{}");
-
-  function saveWeakMap() {
-    localStorage.setItem("hagwon_weak_map", JSON.stringify(weakMap));
-    updateWeakCounter();
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "00:00.0";
+    const m = Math.floor(sec / 60);
+    const s = (sec % 60).toFixed(1).padStart(4, "0");
+    return `${String(m).padStart(2, "0")}:${s}`;
   }
 
-  function updateWeakCounter() {
-    document.getElementById("weakCount").textContent = Object.keys(weakMap).length;
+  function updateSavedCounter() {
+    const movieId = document.getElementById("movieSelect").value;
+    const count = Object.keys(savedMap).filter(k => k.startsWith(`${movieId}_`)).length;
+    document.getElementById("savedCount").textContent = count;
   }
 
-  function saveBookmark() {
-    if (studyMode === "movie") {
+  function saveProgressBookmark() {
+    if (!onlySavedFilter && activeList[currentIndex]) {
       const movieId = document.getElementById("movieSelect").value;
-      bookmarkMap[movieId] = currentIndex;
-      localStorage.setItem("hagwon_bookmarks", JSON.stringify(bookmarkMap));
+      bookmarkMap[movieId] = activeList[currentIndex].id;
+      localStorage.setItem("rosetta_bookmarks", JSON.stringify(bookmarkMap));
     }
   }
 
@@ -563,348 +472,330 @@
     if (allDatasets[movieId]) return allDatasets[movieId];
     try {
       const res = await fetch(`data/${movieId}.json?v=${Date.now()}`);
-      if (!res.ok) throw new Error("JSON 파일을 아직 찾을 수 없습니다.");
+      if (!res.ok) throw new Error("JSON 로드 실패");
       const data = await res.json();
-      data.sentences.forEach(s => { s._movieId = movieId; s._movieTitle = data.title; });
+      data.sentences.forEach((s, i) => {
+        if (s.id === undefined) s.id = i + 1;
+        s._movieId = movieId;
+      });
       allDatasets[movieId] = data;
       return data;
     } catch (err) {
-      document.getElementById("wordsWrap").innerHTML =
-        `<span style="font-size:0.95rem;color:#fca5a5;">⚠️ data/${movieId}.json 파일을 먼저 data/ 폴더에 올려주세요.</span>`;
+      document.getElementById("enList").innerHTML =
+        `<div class="empty-msg">⚠️ data/${movieId}.json 파일을 찾을 수 없습니다.</div>`;
+      document.getElementById("koList").innerHTML = "";
       return null;
     }
   }
 
   async function init() {
-    renderHotkeys();
-    updateWeakCounter();
-    const firstMovie = MOVIES[0].id;
-    const data = await loadMovieData(firstMovie);
+    const movieId = MOVIES[0].id;
+    updateSavedCounter();
+    const data = await loadMovieData(movieId);
     if (data) {
-      buildActiveList(true);
+      buildList(true);
     }
   }
 
   async function changeMovie() {
     stopAudio();
+    onlySavedFilter = false;
+    document.getElementById("savedFilterBtn").classList.remove("active");
     const movieId = document.getElementById("movieSelect").value;
-    await loadMovieData(movieId);
-    if (studyMode !== "movie") setStudyMode("movie");
-    else buildActiveList(true);
+    updateSavedCounter();
+    const data = await loadMovieData(movieId);
+    if (data) buildList(true);
   }
 
-  async function setStudyMode(mode) {
+  function toggleSavedFilter() {
     stopAudio();
-    studyMode = mode;
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(`tab-${mode}`).classList.add("active");
-
-    if (mode === "shuffle" || mode === "weak") {
-      for (const m of MOVIES) {
-        await loadMovieData(m.id);
-      }
-    }
-    buildActiveList(mode === "movie");
+    onlySavedFilter = !onlySavedFilter;
+    document.getElementById("savedFilterBtn").classList.toggle("active", onlySavedFilter);
+    buildList(false);
   }
 
-  function buildActiveList(restoreBookmark = false) {
+  function buildList(restoreBookmark = false) {
     const movieId = document.getElementById("movieSelect").value;
-    if (studyMode === "movie") {
-      const ds = allDatasets[movieId];
-      activeList = ds ? [...ds.sentences] : [];
-      const savedIdx = restoreBookmark ? (bookmarkMap[movieId] || 0) : 0;
-      currentIndex = savedIdx < activeList.length ? savedIdx : 0;
-    } else if (studyMode === "shuffle") {
-      activeList = Object.values(allDatasets).flatMap(d => d.sentences);
-      for (let i = activeList.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+    const ds = allDatasets[movieId];
+    if (!ds) return;
+
+    if (onlySavedFilter) {
+      activeList = ds.sentences.filter(s => savedMap[`${movieId}_${s.id}`]);
+      currentIndex = 0;
+    } else {
+      activeList = [...ds.sentences];
+      if (restoreBookmark && bookmarkMap[movieId]) {
+        const foundIdx = activeList.findIndex(s => s.id === bookmarkMap[movieId]);
+        currentIndex = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        currentIndex = 0;
       }
-      currentIndex = 0;
-    } else if (studyMode === "weak") {
-      const all = Object.values(allDatasets).flatMap(d => d.sentences);
-      activeList = all.filter(s => weakMap[`${s._movieId}_${s.id}`]);
-      currentIndex = 0;
     }
 
-    renderCurrentSentence();
-  }
-
-  function getCurrentSentence() {
-    return activeList[currentIndex] || null;
-  }
-
-  function renderCurrentSentence() {
-    saveBookmark();
-    selectedWordIdx = null;
-    snowballLimit = 1;
-    snowballSubLoops = 0;
-    loopCount = 0;
-    document.getElementById("loopCountBadge").textContent = "반복 0회";
-
-    const s = getCurrentSentence();
-    if (!s) {
-      document.getElementById("progressText").textContent = "문장 0 / 0";
-      document.getElementById("wordsWrap").textContent =
-        studyMode === "weak" ? "등록된 약점 문장이 없습니다. 학습 중 ⭐ 약점 체크를 눌러보세요!" : "표시할 문장이 없습니다.";
-      document.getElementById("koSub").textContent = "";
-      return;
-    }
-
-    const targetSrc = `audio/${s._movieId}.mp3`;
+    const targetSrc = `audio/${movieId}.mp3`;
     if (!player.src.endsWith(targetSrc)) {
       player.src = targetSrc;
     }
 
-    document.getElementById("progressText").textContent =
-      `${s._movieTitle || ""} · ${currentIndex + 1} / ${activeList.length}`;
-    document.getElementById("timeRangeText").textContent = `${s.start.toFixed(2)}s ~ ${s.end.toFixed(2)}s`;
+    renderLists();
+    selectSentence(currentIndex, false);
+  }
 
-    const key = `${s._movieId}_${s.id}`;
-    const isWeak = !!weakMap[key];
-    document.getElementById("weakBadge").style.display = isWeak ? "inline-block" : "none";
-    document.getElementById("weakBtn").textContent = isWeak ? "✅ 약점 해제" : "⭐ 약점 체크";
+  function renderLists() {
+    const enList = document.getElementById("enList");
+    const koList = document.getElementById("koList");
+    enList.innerHTML = "";
+    koList.innerHTML = "";
 
-    if (blindMode) {
-      document.getElementById("blindCover").style.display = "block";
-      document.getElementById("sentenceArea").style.display = "none";
-    } else {
-      document.getElementById("blindCover").style.display = "none";
-      document.getElementById("sentenceArea").style.display = "block";
+    if (activeList.length === 0) {
+      enList.innerHTML = `<div class="empty-msg">${onlySavedFilter ? "저장된 복습 문장이 없습니다. 듣다가 [저장(S)]을 눌러보세요." : "표시할 대본이 없습니다."}</div>`;
+      koList.innerHTML = `<div class="empty-msg">-</div>`;
+      return;
     }
 
-    const wrap = document.getElementById("wordsWrap");
-    wrap.innerHTML = "";
-    const words = (s.words && s.words.length > 0)
-      ? s.words
-      : s.en.split(/\s+/).map(w => ({ word: w, start: s.start, end: s.end }));
+    activeList.forEach((s, idx) => {
+      const isSaved = !!savedMap[`${s._movieId}_${s.id}`];
 
-    words.forEach((wObj, idx) => {
-      const span = document.createElement("span");
-      span.className = "word-chip";
-      span.textContent = wObj.word;
-      if (snowballMode) {
-        span.classList.add(idx < snowballLimit ? "snowball-in" : "snowball-dim");
-      }
-      span.onclick = () => selectSingleWord(idx);
-      wrap.appendChild(span);
+      // 영문 아이템
+      const enItem = document.createElement("div");
+      enItem.className = "line-item";
+      enItem.id = `en-item-${idx}`;
+      enItem.onclick = () => selectSentence(idx, true);
+
+      const wordsHtml = (s.words && s.words.length > 0)
+        ? s.words.map((w, wIdx) => `<span class="word-span" id="w-${idx}-${wIdx}">${w.word}</span>`).join(" ")
+        : s.en;
+
+      enItem.innerHTML = `
+        <div class="line-meta">
+          <span class="line-time">#${idx + 1} · ${formatTime(s.start)}</span>
+          <span class="line-bookmark-dot" id="en-mark-${idx}">${isSaved ? "🔖 저장됨" : ""}</span>
+        </div>
+        <div class="en-text">${wordsHtml}</div>
+      `;
+      enList.appendChild(enItem);
+
+      // 한글 번역 아이템
+      const koItem = document.createElement("div");
+      koItem.className = "line-item";
+      koItem.id = `ko-item-${idx}`;
+      koItem.onclick = () => selectSentence(idx, true);
+      koItem.innerHTML = `
+        <div class="line-meta">
+          <span class="line-time">#${idx + 1}</span>
+          <span class="line-bookmark-dot" id="ko-mark-${idx}">${isSaved ? "🔖" : ""}</span>
+        </div>
+        <div class="ko-text">${s.ko || "(번역 없음)"}</div>
+      `;
+      koList.appendChild(koItem);
     });
-
-    document.getElementById("koSub").textContent = s.ko || "";
-    document.getElementById("editEnInput").value = s.en;
-    document.getElementById("editKoInput").value = s.ko || "";
   }
 
-  function updateWordHighlight() {
-    const chips = document.querySelectorAll(".word-chip");
-    chips.forEach((chip, idx) => {
-      chip.classList.remove("active-word", "snowball-in", "snowball-dim");
-      if (selectedWordIdx === idx) {
-        chip.classList.add("active-word");
-      } else if (snowballMode) {
-        chip.classList.add(idx < snowballLimit ? "snowball-in" : "snowball-dim");
-      }
-    });
-  }
+  function selectSentence(idx, autoPlay = false) {
+    if (activeList.length === 0) return;
+    currentIndex = Math.max(0, Math.min(idx, activeList.length - 1));
+    fiveCounter = 0;
+    saveProgressBookmark();
 
-  function selectSingleWord(idx) {
-    if (selectedWordIdx === idx) {
-      selectedWordIdx = null;
-    } else {
-      selectedWordIdx = idx;
-      snowballMode = false;
-      document.getElementById("snowballBtn").textContent = "❄️ 스노우볼 OFF";
+    // 기존 하이라이트 제거
+    document.querySelectorAll(".line-item.active").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".word-span.spoken").forEach(el => el.classList.remove("spoken"));
+
+    const enEl = document.getElementById(`en-item-${currentIndex}`);
+    const koEl = document.getElementById(`ko-item-${currentIndex}`);
+
+    if (enEl) {
+      enEl.classList.add("active");
+      enEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    updateWordHighlight();
-    if (!isPlaying) startAudioLoop();
-    else jumpToSegmentStart();
-  }
-
-  function getActiveBounds() {
-    const s = getCurrentSentence();
-    if (!s) return { start: 0, end: 0 };
-
-    if (selectedWordIdx !== null && s.words && s.words[selectedWordIdx]) {
-      const w = s.words[selectedWordIdx];
-      return { start: Math.max(0, w.start - 0.08), end: w.end + 0.12 };
+    if (koEl) {
+      koEl.classList.add("active");
+      koEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    if (snowballMode && s.words && s.words.length > 0) {
-      const limitIdx = Math.min(snowballLimit, s.words.length) - 1;
-      return { start: s.start, end: s.words[limitIdx].end + 0.08 };
+
+    const s = activeList[currentIndex];
+    document.getElementById("progressText").textContent = `${currentIndex + 1} / ${activeList.length}`;
+    document.getElementById("timeIndicator").textContent = `${formatTime(s.start)} ~ ${formatTime(s.end)}`;
+
+    updateControlUI();
+
+    if (autoPlay) {
+      player.currentTime = s.start;
+      startAudio();
+    } else if (isPlaying) {
+      player.currentTime = s.start;
     }
-    return { start: s.start, end: s.end };
   }
 
-  function jumpToSegmentStart() {
-    const { start } = getActiveBounds();
-    player.currentTime = start;
-  }
-
-  function startAudioLoop() {
-    const s = getCurrentSentence();
+  function startAudio() {
+    const s = activeList[currentIndex];
     if (!s) return;
+    if (player.currentTime < s.start || player.currentTime >= s.end) {
+      player.currentTime = s.start;
+    }
     isPlaying = true;
-    const btn = document.getElementById("playBtn");
-    btn.textContent = "⏸ 일시정지";
-    btn.classList.add("playing");
-    jumpToSegmentStart();
     player.play().catch(() => {});
+    updateControlUI();
   }
 
   function stopAudio() {
     isPlaying = false;
     player.pause();
-    const btn = document.getElementById("playBtn");
-    btn.textContent = "▶ 재생 시작";
-    btn.classList.remove("playing");
+    updateControlUI();
   }
 
+  // 제어 1: 스톱 / 재생 (P)
   function togglePlay() {
     if (isPlaying) stopAudio();
-    else startAudioLoop();
+    else startAudio();
   }
 
-  function setFlowMode(loops) {
-    autoNextLoops = loops;
-    document.getElementById("flow-inf").classList.toggle("on", loops === 0);
-    document.getElementById("flow-1").classList.toggle("on", loops === 1);
-    document.getElementById("flow-2").classList.toggle("on", loops === 2);
+  // 제어 2: 무한 반복 (R)
+  function toggleRepeatMode() {
+    repeatMode = repeatMode === "infinite" ? "none" : "infinite";
+    fiveCounter = 0;
+    updateControlUI();
   }
 
+  // 제어 3: 5회 반복 (5 / X)
+  function toggleFiveMode() {
+    repeatMode = repeatMode === "five" ? "none" : "five";
+    fiveCounter = 0;
+    updateControlUI();
+    if (repeatMode === "five" && !isPlaying) {
+      startAudio();
+    }
+  }
+
+  // 제어 4: 저장 (S)
+  function toggleSaveSentence() {
+    const s = activeList[currentIndex];
+    if (!s) return;
+    const key = `${s._movieId}_${s.id}`;
+    const willSave = !savedMap[key];
+
+    if (willSave) {
+      savedMap[key] = { date: new Date().toISOString().slice(0, 10) };
+    } else {
+      delete savedMap[key];
+    }
+
+    localStorage.setItem("rosetta_saved_map", JSON.stringify(savedMap));
+    updateSavedCounter();
+
+    const enMark = document.getElementById(`en-mark-${currentIndex}`);
+    const koMark = document.getElementById(`ko-mark-${currentIndex}`);
+    if (enMark) enMark.textContent = willSave ? "🔖 저장됨" : "";
+    if (koMark) koMark.textContent = willSave ? "🔖" : "";
+
+    updateControlUI();
+  }
+
+  function updateControlUI() {
+    // 재생/스톱 버튼
+    const btnPlay = document.getElementById("btnPlay");
+    btnPlay.classList.toggle("is-playing", isPlaying);
+    document.getElementById("playIcon").textContent = isPlaying ? "⏸" : "▶";
+    document.getElementById("playLabel").textContent = isPlaying ? "스톱" : "재생";
+
+    // 반복 버튼
+    document.getElementById("btnRepeat").classList.toggle("is-repeat", repeatMode === "infinite");
+
+    // 5회 반복 버튼
+    const btnFive = document.getElementById("btnFive");
+    btnFive.classList.toggle("is-five", repeatMode === "five");
+    document.getElementById("fiveLabel").textContent =
+      repeatMode === "five" ? `5회 (${fiveCounter + 1}/5)` : "5회반복";
+
+    // 저장 버튼
+    const s = activeList[currentIndex];
+    const isSaved = s ? !!savedMap[`${s._movieId}_${s.id}`] : false;
+    const btnSave = document.getElementById("btnSave");
+    btnSave.classList.toggle("is-saved", isSaved);
+    document.getElementById("saveLabel").textContent = isSaved ? "저장됨" : "저장";
+
+    // 상단 상태 메시지
+    const statusEl = document.getElementById("modeStatus");
+    if (repeatMode === "infinite") {
+      statusEl.textContent = "🔁 현재 문장 끝장 반복 중";
+    } else if (repeatMode === "five") {
+      statusEl.textContent = `5× 집중 반복 중 (${fiveCounter + 1} / 5회)`;
+    } else {
+      statusEl.textContent = "➡️ 연속 스크롤 재생";
+    }
+  }
+
+  // 오디오 실시간 동기화
   player.addEventListener("timeupdate", () => {
     if (!isPlaying) return;
-    const s = getCurrentSentence();
+    const s = activeList[currentIndex];
     if (!s) return;
 
-    const { end } = getActiveBounds();
-    if (player.currentTime >= end) {
-      loopCount++;
-      document.getElementById("loopCountBadge").textContent = `반복 ${loopCount}회`;
+    const now = player.currentTime;
+    document.getElementById("timeIndicator").textContent = `${formatTime(now)} / ${formatTime(s.end)}`;
 
-      if (loopCount === 5) {
-        const key = `${s._movieId}_${s.id}`;
-        if (!weakMap[key]) {
-          weakMap[key] = { date: new Date().toISOString().slice(0, 10), count: 5 };
-          saveWeakMap();
-          document.getElementById("weakBadge").style.display = "inline-block";
-          document.getElementById("weakBtn").textContent = "✅ 약점 해제";
+    // 단어별 실시간 밑줄 하이라이트
+    if (s.words && s.words.length > 0) {
+      s.words.forEach((w, wIdx) => {
+        const wEl = document.getElementById(`w-${currentIndex}-${wIdx}`);
+        if (wEl) {
+          wEl.classList.toggle("spoken", now >= w.start && now <= w.end + 0.08);
         }
-      }
+      });
+    }
 
-      // 단어 고정이나 스노우볼이 아닐 때 자동 넘김 처리
-      if (autoNextLoops > 0 && selectedWordIdx === null && !snowballMode && loopCount >= autoNextLoops) {
-        nextSentence();
+    // 문장 끝 도달 시 처리
+    if (now >= s.end) {
+      if (repeatMode === "infinite") {
+        player.currentTime = s.start;
         return;
       }
 
-      if (snowballMode && s.words && s.words.length > 0) {
-        snowballSubLoops++;
-        if (snowballSubLoops >= 2) {
-          snowballSubLoops = 0;
-          snowballLimit = snowballLimit < s.words.length ? snowballLimit + 1 : 1;
-          updateWordHighlight();
+      if (repeatMode === "five") {
+        fiveCounter++;
+        if (fiveCounter < 5) {
+          updateControlUI();
+          player.currentTime = s.start;
+          return;
+        } else {
+          fiveCounter = 0;
         }
       }
 
-      const nextBounds = getActiveBounds();
-      player.currentTime = nextBounds.start;
+      // 다음 문장으로 자동 스크롤 및 재생
+      if (currentIndex + 1 < activeList.length) {
+        selectSentence(currentIndex + 1, true);
+      } else {
+        stopAudio();
+      }
     }
   });
 
-  function prevSentence() {
-    if (activeList.length === 0) return;
-    currentIndex = (currentIndex - 1 + activeList.length) % activeList.length;
-    renderCurrentSentence();
-    if (isPlaying) jumpToSegmentStart();
-  }
+  // 키보드 단축키 (P, R, 5/X, S, 위/아래 화살표)
+  document.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    const key = e.key.toLowerCase();
 
-  function nextSentence() {
-    if (activeList.length === 0) return;
-    currentIndex = (currentIndex + 1) % activeList.length;
-    renderCurrentSentence();
-    if (isPlaying) jumpToSegmentStart();
-  }
-
-  function toggleSnowball() {
-    snowballMode = !snowballMode;
-    selectedWordIdx = null;
-    snowballLimit = 1;
-    snowballSubLoops = 0;
-    document.getElementById("snowballBtn").textContent = snowballMode ? "❄️ 스노우볼 ON" : "❄️ 스노우볼 OFF";
-    updateWordHighlight();
-    if (isPlaying) jumpToSegmentStart();
-  }
-
-  function toggleBlind() {
-    blindMode = !blindMode;
-    document.getElementById("blindBtn").textContent = blindMode ? "🙈 자막 숨김" : "👁️ 자막 보임";
-    renderCurrentSentence();
-  }
-
-  function revealText() {
-    document.getElementById("blindCover").style.display = "none";
-    document.getElementById("sentenceArea").style.display = "block";
-  }
-
-  function toggleWeak() {
-    const s = getCurrentSentence();
-    if (!s) return;
-    const key = `${s._movieId}_${s.id}`;
-    if (weakMap[key]) {
-      delete weakMap[key];
-    } else {
-      weakMap[key] = { date: new Date().toISOString().slice(0, 10), count: loopCount || 1 };
+    if (key === "p" || e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (key === "r") {
+      e.preventDefault();
+      toggleRepeatMode();
+    } else if (key === "5" || key === "x") {
+      e.preventDefault();
+      toggleFiveMode();
+    } else if (key === "s") {
+      e.preventDefault();
+      toggleSaveSentence();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (currentIndex + 1 < activeList.length) selectSentence(currentIndex + 1, isPlaying);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (currentIndex > 0) selectSentence(currentIndex - 1, isPlaying);
     }
-    saveWeakMap();
-    renderCurrentSentence();
-  }
-
-  function setSpeed(rate) {
-    player.playbackRate = rate;
-    document.querySelectorAll(".sub-panel .panel-row:nth-child(2) .mini-btn").forEach(b => {
-      b.classList.toggle("on", b.textContent === `${rate}x` || (rate === 1 && b.textContent === "1.0x"));
-    });
-  }
-
-  function adjustTime(edge, delta) {
-    const s = getCurrentSentence();
-    if (!s) return;
-    s[edge] = Math.max(0, Number((s[edge] + delta).toFixed(2)));
-    document.getElementById("timeRangeText").textContent = `${s.start.toFixed(2)}s ~ ${s.end.toFixed(2)}s`;
-    if (isPlaying) jumpToSegmentStart();
-  }
-
-  function toggleEditBox() {
-    document.getElementById("editBox").classList.toggle("open");
-  }
-
-  function saveSentenceEdit() {
-    const s = getCurrentSentence();
-    if (!s) return;
-    s.en = document.getElementById("editEnInput").value.trim();
-    s.ko = document.getElementById("editKoInput").value.trim();
-    renderCurrentSentence();
-    toggleEditBox();
-  }
-
-  function downloadUpdatedJson() {
-    const movieId = document.getElementById("movieSelect").value;
-    const ds = allDatasets[movieId];
-    if (!ds) return;
-    const cleanSentences = ds.sentences.map(({ _movieId, _movieTitle, ...rest }) => rest);
-    const exportObj = { ...ds, sentences: cleanSentences };
-    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${movieId}.json`;
-    a.click();
-  }
-
-  function exportProgress() {
-    const dataStr = JSON.stringify(weakMap);
-    navigator.clipboard?.writeText(dataStr);
-    alert(`약점 학습 기록(${Object.keys(weakMap).length}개 문장)이 클립보드에 복사되었습니다!`);
-  }
+  });
 
   init();
 </script>
