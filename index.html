@@ -226,7 +226,6 @@
       color: #94a3b8;
     }
 
-    /* 좌측 숨김 체크박스: PC(769px 이상)에서만 표시 */
     .hide-check-wrap {
       display: none;
     }
@@ -278,7 +277,6 @@
       border-color: var(--essence);
     }
 
-    /* 타임라인 행: [t] 토글 시에만 표시 */
     .time-meta {
       display: none;
       font-size: 10.5px;
@@ -756,7 +754,7 @@
         </div>
         <div class="curator-actions">
           <button class="curator-btn" id="btnCuratorClear">전체 해제</button>
-          <button class="curator-btn export" id="btnExportEssence" title="골라낸 문장만 추린 새 JSON 파일 다운로드">💾 JSON 저장</button>
+          <button class="curator-btn export" id="btnExportEssence" title="골라낸 문장만 추린 '+' JSON 파일 다운로드">💾 JSON 저장</button>
           <button class="curator-btn" id="btnCuratorCancel">닫기</button>
           <button class="curator-btn done" id="btnCuratorDone">💎 엑기스 보기 (0)</button>
         </div>
@@ -769,7 +767,8 @@
   <audio id="audioPlayer" preload="metadata"></audio>
 
   <script>
-    const MOVIES = [
+    // data/movies.json 파일이 없을 때만 쓰이는 예비 목록
+    const FALLBACK_MOVIES = [
       { id: "cimarron_1931", title: "시마론 (Cimarron, 1931)" },
       { id: "ray_gunn_2026", title: "레이건 (Ray Gunn, 2026)" },
       { id: "YouCanSeeEverything", title: "유 캔 씨 에브리씽 (You Can See Everything)" },
@@ -785,7 +784,8 @@
       { count: Infinity, label: "무한" }
     ];
 
-    let currentMovieId = MOVIES[0].id;
+    let moviesList = [...FALLBACK_MOVIES];
+    let currentMovieId = moviesList[0].id;
     let rawJsonMeta = {};
     let allSentences = [];
     let filteredSentences = [];
@@ -807,12 +807,10 @@
     let isSeekingSentence = false;
     const translatingIds = new Set();
 
-    // 스탠더드 좌측 숨김 드래그 상태
     let lastCheckedListIdx = null;
     let isDraggingCheck = false;
     let dragTargetState = true;
 
-    // 선별(Curator) 화면 전용 상태
     let curLastIdx = null;
     let curIsDragging = false;
     let curDragState = true;
@@ -960,15 +958,31 @@
       }
     }
 
-    function initMovieSelect() {
+    // data/movies.json 외부 목록 불러오기
+    async function initMovieListAndLoad() {
+      try {
+        const res = await fetch(`data/movies.json?v=${Date.now()}`);
+        if (res.ok) {
+          const externalList = await res.json();
+          if (Array.isArray(externalList) && externalList.length > 0) {
+            moviesList = externalList;
+          }
+        }
+      } catch (e) {
+        // movies.json이 없으면 FALLBACK_MOVIES 사용
+      }
+
       movieSelect.innerHTML = "";
-      MOVIES.forEach((m) => {
+      moviesList.forEach((m) => {
         const opt = document.createElement("option");
         opt.value = m.id;
         opt.textContent = m.title;
         movieSelect.appendChild(opt);
       });
+
+      currentMovieId = moviesList[0].id;
       movieSelect.value = currentMovieId;
+      loadMovie(currentMovieId);
     }
 
     async function loadMovie(movieId) {
@@ -984,8 +998,8 @@
       updateModeUI();
       updateFilterButtonsUI();
 
-      // _essence 접미사가 붙은 JSON을 등록한 경우 원본 음원(.mp3)을 자동으로 연결
-      const audioBaseId = movieId.replace(/_essence$/, "");
+      // '+' 또는 '_essence' 접미사를 제거한 원본 음원(.mp3)을 자동으로 연결
+      const audioBaseId = movieId.replace(/(\+|_essence)$/, "");
       audioPlayer.src = `audio/${audioBaseId}.mp3`;
       audioPlayer.playbackRate = playbackSpeed;
 
@@ -993,7 +1007,7 @@
       koList.innerHTML = "";
 
       try {
-        const res = await fetch(`data/${movieId}.json?v=${Date.now()}`);
+        const res = await fetch(`data/${encodeURIComponent(movieId)}.json?v=${Date.now()}`);
         if (!res.ok) throw new Error();
         const data = await res.json();
         rawJsonMeta = { ...data };
@@ -1235,7 +1249,7 @@
     }
 
     // =========================================================
-    // 수작업 엑기스 선별 화면 로직 & JSON 내보내기
+    // 수작업 엑기스 선별 화면 로직 & '+' JSON 내보내기
     // =========================================================
     function openCurator() {
       if (allSentences.length === 0) {
@@ -1247,7 +1261,7 @@
       btnPlayPause.textContent = "▶";
       curLastIdx = null;
 
-      const movieObj = MOVIES.find((m) => m.id === currentMovieId);
+      const movieObj = moviesList.find((m) => m.id === currentMovieId);
       curatorMovieTitle.textContent = `✂️ ${movieObj ? movieObj.title : ""} - 엑기스 선별`;
       renderCuratorList();
       curatorOverlay.classList.add("open");
@@ -1277,24 +1291,24 @@
         return;
       }
 
+      const baseId = currentMovieId.replace(/(\+|_essence)$/, "");
       const exportPayload = {
         ...rawJsonMeta,
-        title: (rawJsonMeta.title || currentMovieId) + " (엑기스)",
+        title: (rawJsonMeta.title || baseId) + "+",
         sentences: selectedList
       };
 
       const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const baseId = currentMovieId.replace(/_essence$/, "");
       a.href = url;
-      a.download = `${baseId}_essence.json`;
+      a.download = `${baseId}+.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast(`${baseId}_essence.json 저장됨 (${selectedList.length}문장)`);
+      showToast(`${baseId}+.json 저장됨 (${selectedList.length}문장)`);
     }
 
     function setCuratorRowState(idx, selected) {
@@ -1448,7 +1462,6 @@
       showToast("엑기스 선택이 모두 해제되었습니다.");
     });
 
-    // 상단 [💎 엑기스] ↔ [📖 원본 보기] 토글
     btnEssenceMode.addEventListener("click", () => {
       if (!essenceMode && essenceSet.size === 0) {
         showToast("먼저 [✂️ 선별]에서 원하는 문장을 골라주세요.");
@@ -1716,8 +1729,7 @@
       }
     });
 
-    initMovieSelect();
-    loadMovie(currentMovieId);
+    initMovieListAndLoad();
   </script>
 </body>
 </html>
