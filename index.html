@@ -95,7 +95,7 @@
       color: var(--primary);
     }
 
-    /* [엑기스] 버튼 스타일 */
+    /* 스탠더드 / 엑기스 전환 버튼 */
     .essence-btn {
       border-color: #c4b5fd;
       background: #faf5ff;
@@ -484,9 +484,7 @@
       cursor: pointer;
     }
 
-    /* =========================================================
-       4. 엑기스 수작업 선별 전용 오버레이 페이지
-       ========================================================= */
+    /* 4. 엑기스 수작업 선별 전용 오버레이 페이지 */
     .curator-overlay {
       position: absolute;
       inset: 0;
@@ -502,6 +500,7 @@
 
     .curator-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -532,13 +531,14 @@
     .curator-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
     .curator-btn {
       height: 32px;
-      padding: 0 10px;
+      padding: 0 9px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -547,6 +547,12 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .curator-btn.export {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
     }
 
     .curator-btn.done {
@@ -559,7 +565,7 @@
       flex: 1;
       overflow-y: auto;
       padding: 8px 12px 24px;
-      user-select: text; /* 텍스트 블록 긁기 허용 */
+      user-select: text;
     }
 
     .cur-row {
@@ -601,7 +607,7 @@
       font-size: 11px;
       font-weight: 700;
       color: #94a3b8;
-      width: 34px;
+      width: 36px;
       flex-shrink: 0;
       user-select: none;
     }
@@ -677,7 +683,7 @@
     <header class="header">
       <select id="movieSelect" class="movie-select" aria-label="영화 선택"></select>
 
-      <button class="icon-pill essence-btn" id="btnEssenceMode" title="내가 직접 골라낸 엑기스 문장만 보기/듣기">💎 엑기스</button>
+      <button class="icon-pill essence-btn" id="btnEssenceMode" title="클릭 시 엑기스(선별 문장) ↔ 스탠더드(원본 전체) 전환">💎 엑기스</button>
 
       <button class="icon-pill" id="btnOpenCurator" title="원문 전체에서 엑기스 문장 수작업으로 골라내기">✂️ 선별</button>
 
@@ -693,7 +699,7 @@
     <!-- 접이식 보조 메뉴 -->
     <div class="drawer-panel" id="drawerPanel">
       <div class="drawer-group">
-        <button class="chip-btn active" data-filter="all" id="filterAll">전체</button>
+        <button class="chip-btn active" data-filter="all" id="filterAll">원본 전체</button>
         <button class="chip-btn" data-filter="core" id="filterCore">★알짜 (0)</button>
         <button class="chip-btn" data-filter="saved" id="filterSaved">🏷️저장 (0)</button>
         <button class="chip-btn active" id="autoScrollBtn">연속재생 ON</button>
@@ -746,10 +752,11 @@
       <div class="curator-header">
         <div class="curator-title-box">
           <div class="curator-title" id="curatorMovieTitle">엑기스 문장 수작업 선별</div>
-          <div class="curator-guide">글자를 마우스로 쭉 긁거나(드래그), 체크박스를 끌어당기거나, Shift+클릭으로 한 번에 선택하세요.</div>
+          <div class="curator-guide">글자를 마우스로 쭉 긁거나(드래그), 체크박스를 끌어당기거나, Shift+클릭으로 골라 담으세요.</div>
         </div>
         <div class="curator-actions">
           <button class="curator-btn" id="btnCuratorClear">전체 해제</button>
+          <button class="curator-btn export" id="btnExportEssence" title="골라낸 문장만 추린 새 JSON 파일 다운로드">💾 JSON 저장</button>
           <button class="curator-btn" id="btnCuratorCancel">닫기</button>
           <button class="curator-btn done" id="btnCuratorDone">💎 엑기스 보기 (0)</button>
         </div>
@@ -779,6 +786,7 @@
     ];
 
     let currentMovieId = MOVIES[0].id;
+    let rawJsonMeta = {};
     let allSentences = [];
     let filteredSentences = [];
     let currentIndex = 0;
@@ -804,7 +812,7 @@
     let isDraggingCheck = false;
     let dragTargetState = true;
 
-    // 선별(Curator) 화면 전용 드래그/미리듣기 상태
+    // 선별(Curator) 화면 전용 상태
     let curLastIdx = null;
     let curIsDragging = false;
     let curDragState = true;
@@ -839,11 +847,11 @@
     const filterCoreBtn = document.getElementById("filterCore");
     const filterSavedBtn = document.getElementById("filterSaved");
 
-    // 선별 오버레이 DOM
     const curatorOverlay = document.getElementById("curatorOverlay");
     const curatorMovieTitle = document.getElementById("curatorMovieTitle");
     const curatorList = document.getElementById("curatorList");
     const btnCuratorClear = document.getElementById("btnCuratorClear");
+    const btnExportEssence = document.getElementById("btnExportEssence");
     const btnCuratorCancel = document.getElementById("btnCuratorCancel");
     const btnCuratorDone = document.getElementById("btnCuratorDone");
 
@@ -853,7 +861,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1550);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
     }
 
     function formatTime(sec) {
@@ -901,11 +909,14 @@
     function updateCountsUI() {
       filterCoreBtn.textContent = `★알짜 (${coreSet.size})`;
       filterSavedBtn.textContent = `🏷️저장 (${savedSet.size})`;
-      btnEssenceMode.textContent = essenceSet.size > 0 ? `💎 엑기스(${essenceSet.size})` : `💎 엑기스`;
+      if (essenceMode) {
+        btnEssenceMode.textContent = `📖 원본 보기`;
+      } else {
+        btnEssenceMode.textContent = essenceSet.size > 0 ? `💎 엑기스(${essenceSet.size})` : `💎 엑기스`;
+      }
       btnCuratorDone.textContent = `💎 엑기스 보기 (${essenceSet.size})`;
     }
 
-    // 실시간 한국어 자동 번역
     async function fetchKoreanTranslation(sentenceObj) {
       if (!sentenceObj || !sentenceObj.en) return;
       const id = sentenceObj.id;
@@ -973,7 +984,9 @@
       updateModeUI();
       updateFilterButtonsUI();
 
-      audioPlayer.src = `audio/${movieId}.mp3`;
+      // _essence 접미사가 붙은 JSON을 등록한 경우 원본 음원(.mp3)을 자동으로 연결
+      const audioBaseId = movieId.replace(/_essence$/, "");
+      audioPlayer.src = `audio/${audioBaseId}.mp3`;
       audioPlayer.playbackRate = playbackSpeed;
 
       enList.innerHTML = `<div class="empty-state">대본 불러오는 중...</div>`;
@@ -983,6 +996,7 @@
         const res = await fetch(`data/${movieId}.json?v=${Date.now()}`);
         if (!res.ok) throw new Error();
         const data = await res.json();
+        rawJsonMeta = { ...data };
         const rawList = Array.isArray(data.sentences) ? data.sentences : [];
 
         allSentences = rawList.map((s) => ({
@@ -1008,11 +1022,12 @@
     function updateModeUI() {
       btnEssenceMode.classList.toggle("active", essenceMode);
       appRoot.classList.toggle("essence-active", essenceMode);
+      updateCountsUI();
     }
 
     function updateFilterButtonsUI() {
       [filterAllBtn, filterCoreBtn, filterSavedBtn].forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+        btn.classList.toggle("active", !essenceMode && btn.dataset.filter === currentFilter);
       });
     }
 
@@ -1220,7 +1235,7 @@
     }
 
     // =========================================================
-    // 수작업 엑기스 선별 화면 로직 (텍스트 긁기 / 드래그 / Shift+클릭)
+    // 수작업 엑기스 선별 화면 로직 & JSON 내보내기
     // =========================================================
     function openCurator() {
       if (allSentences.length === 0) {
@@ -1247,11 +1262,39 @@
       if (switchToEssence) {
         essenceMode = true;
         updateModeUI();
+        updateFilterButtonsUI();
         applyFilter(false);
-        showToast(`엑기스 모드 (${essenceSet.size}문장)`);
+        showToast(`💎 엑기스 모드 (${essenceSet.size}문장)`);
       } else if (essenceMode) {
         applyFilter(true);
       }
+    }
+
+    function exportEssenceJsonFile() {
+      const selectedList = allSentences.filter((s) => essenceSet.has(s.id));
+      if (selectedList.length === 0) {
+        showToast("먼저 엑기스 문장을 1개 이상 선택해 주세요.");
+        return;
+      }
+
+      const exportPayload = {
+        ...rawJsonMeta,
+        title: (rawJsonMeta.title || currentMovieId) + " (엑기스)",
+        sentences: selectedList
+      };
+
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const baseId = currentMovieId.replace(/_essence$/, "");
+      a.href = url;
+      a.download = `${baseId}_essence.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`${baseId}_essence.json 저장됨 (${selectedList.length}문장)`);
     }
 
     function setCuratorRowState(idx, selected) {
@@ -1278,7 +1321,6 @@
         row.className = "cur-row" + (isSel ? " selected" : "");
         row.dataset.idx = idx;
 
-        // 1) 좌측 체크박스 영역 (클릭 / 드래그 훑기 / Shift+클릭)
         const checkHit = document.createElement("div");
         checkHit.className = "cur-check-hit";
         checkHit.title = "클릭, 아래로 드래그, 또는 Shift+클릭";
@@ -1319,12 +1361,10 @@
         numEl.className = "cur-num";
         numEl.textContent = `#${sent.id}`;
 
-        // 2) 영어 원문 텍스트 (Ctrl+C처럼 마우스로 쭉 긁으면 자동 체크)
         const textEl = document.createElement("div");
         textEl.className = "cur-text";
         textEl.textContent = sent.en || "";
 
-        // 3) 우측 1문장 미리듣기 버튼
         const playMini = document.createElement("button");
         playMini.className = "cur-play-mini";
         playMini.textContent = "▶";
@@ -1356,7 +1396,6 @@
       updateCountsUI();
     }
 
-    // 텍스트 블록 드래그(Ctrl+C처럼 글자 긁기) 완료 시 걸친 문장 일괄 체크
     curatorList.addEventListener("mouseup", () => {
       if (curIsDragging) return;
       const sel = window.getSelection();
@@ -1401,6 +1440,7 @@
     btnOpenCurator.addEventListener("click", openCurator);
     btnCuratorCancel.addEventListener("click", () => closeCurator(false));
     btnCuratorDone.addEventListener("click", () => closeCurator(true));
+    btnExportEssence.addEventListener("click", exportEssenceJsonFile);
     btnCuratorClear.addEventListener("click", () => {
       essenceSet.clear();
       saveUserMarks();
@@ -1408,7 +1448,7 @@
       showToast("엑기스 선택이 모두 해제되었습니다.");
     });
 
-    // 상단 [💎 엑기스] 버튼 토글 (스탠더드 <-> 엑기스 전환)
+    // 상단 [💎 엑기스] ↔ [📖 원본 보기] 토글
     btnEssenceMode.addEventListener("click", () => {
       if (!essenceMode && essenceSet.size === 0) {
         showToast("먼저 [✂️ 선별]에서 원하는 문장을 골라주세요.");
@@ -1417,12 +1457,13 @@
       }
       essenceMode = !essenceMode;
       updateModeUI();
+      updateFilterButtonsUI();
       applyFilter(false);
-      showToast(essenceMode ? `💎 엑기스 모드 (${filteredSentences.length}문장)` : "스탠더드(전체) 모드");
+      showToast(essenceMode ? `💎 엑기스 모드 (${filteredSentences.length}문장)` : "📖 스탠더드(원본 전체) 모드");
     });
 
     // =========================================================
-    // 기존 재생 및 스크립트 동기화 로직
+    // 재생 및 스크립트 동기화 로직
     // =========================================================
     let scrollTransTimer = null;
     enList.addEventListener("scroll", () => {
@@ -1486,7 +1527,6 @@
     }
 
     audioPlayer.addEventListener("timeupdate", () => {
-      // 선별 화면 미리듣기 종료 처리
       if (previewEndTime !== null) {
         if (audioPlayer.currentTime >= previewEndTime) {
           audioPlayer.pause();
