@@ -111,7 +111,7 @@
       opacity: 0.65;
     }
 
-    /* 토글형 보조 메뉴 패널 (필터 & 설정) */
+    /* 토글형 보조 메뉴 패널 */
     .drawer-panel {
       display: none;
       flex-wrap: wrap;
@@ -154,7 +154,13 @@
       color: #ffffff;
     }
 
-    /* 2. 상하 분할 본문 영역 (화면의 80% 이상 차지) */
+    .chip-btn.warn {
+      border-color: #fca5a5;
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    /* 2. 상하 분할 본문 영역 */
     .main-panes {
       flex: 1;
       display: flex;
@@ -204,7 +210,7 @@
       color: #94a3b8;
     }
 
-    /* 좌측 숨김 체크박스: PC(769px 이상)에서만 표시, 모바일에서는 숨김 */
+    /* 좌측 숨김 체크박스: PC(769px 이상)에서만 표시, 드래그 & Shift+클릭 지원 */
     .hide-check-wrap {
       display: none;
     }
@@ -214,12 +220,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 30px;
+        width: 32px;
         flex-shrink: 0;
         border-radius: 7px;
         background: #f8fafc;
         border: 1px solid var(--border);
         cursor: pointer;
+        user-select: none;
       }
       .hide-check-wrap:hover {
         background: #fee2e2;
@@ -229,11 +236,11 @@
         width: 15px;
         height: 15px;
         accent-color: #64748b;
-        cursor: pointer;
+        pointer-events: none; /* 래퍼 전체 클릭/드래그로 일관 처리 */
       }
     }
 
-    /* 영어 문장 카드 (군더더기 없이 본문 중심) */
+    /* 영어 문장 카드 */
     .en-card {
       flex: 1;
       min-width: 0;
@@ -250,7 +257,7 @@
       border: 1.5px solid var(--primary);
     }
 
-    /* 타임라인 행: 기본 숨김, [t] 토글 시에만 표시 */
+    /* 타임라인 행: [t] 토글 시에만 표시 */
     .time-meta {
       display: none;
       font-size: 10.5px;
@@ -294,7 +301,6 @@
       font-weight: 800;
     }
 
-    /* 우측 작은 별표(알짜) 토글 */
     .star-btn {
       font-size: 15px;
       line-height: 1.2;
@@ -310,7 +316,7 @@
       color: #f59e0b;
     }
 
-    /* 한국어 번역 카드 (초슬림 밀착 배치) */
+    /* 한국어 번역 카드 */
     .ko-card {
       padding: 7px 10px;
       margin-bottom: 5px;
@@ -382,7 +388,6 @@
       color: #dc2626;
     }
 
-    /* 1줄 압축 손가락 게이지 */
     .sliders-wrap {
       flex: 1;
       min-width: 0;
@@ -453,7 +458,6 @@
       cursor: pointer;
     }
 
-    /* 토스트 */
     .toast {
       position: fixed;
       bottom: 62px;
@@ -491,28 +495,27 @@
     <header class="header">
       <select id="movieSelect" class="movie-select" aria-label="영화 선택"></select>
 
-      <!-- [t] 타임라인 토글 버튼 -->
       <button class="icon-pill" id="btnTimeToggle" title="문장 번호 및 시간 표시 토글 [T]">[t]</button>
 
-      <!-- 눈동자 토글: 컬러(전체) <-> 흑백(체크한 문장 숨김) -->
       <button class="icon-pill eye-btn" id="eyeToggleBtn" title="숨김 체크한 문장 가리기/보이기">
         <span class="eye-emoji">👁️</span>
       </button>
 
-      <!-- 보조 메뉴(필터/설정) 열기 토글 -->
-      <button class="icon-pill" id="btnDrawerToggle" title="필터 및 설정 열기">⚙️</button>
+      <button class="icon-pill" id="btnDrawerToggle" title="필터 및 일괄 숨김 설정 열기">⚙️</button>
     </header>
 
-    <!-- 접이식 보조 메뉴 (손대면 나오는 필터/상태창) -->
+    <!-- 접이식 보조 메뉴 (필터 + 단문장 일괄 숨김) -->
     <div class="drawer-panel" id="drawerPanel">
       <div class="drawer-group">
         <button class="chip-btn active" data-filter="all" id="filterAll">전체</button>
         <button class="chip-btn" data-filter="core" id="filterCore">★알짜 (0)</button>
         <button class="chip-btn" data-filter="saved" id="filterSaved">🏷️저장 (0)</button>
+        <button class="chip-btn active" id="autoScrollBtn">연속재생 ON</button>
       </div>
       <div class="drawer-group">
+        <button class="chip-btn warn" id="btnAutoHideShort" title="Lee!, Woo! 등 2단어 이하 짧은 감탄사 일괄 숨김 체크">2단어 이하 일괄숨김</button>
+        <button class="chip-btn" id="btnResetHidden" title="숨김 체크 모두 해제">숨김 초기화</button>
         <span class="chip-btn" id="statusChip" style="cursor:default; background:#f1f5f9;">0 / 0</span>
-        <button class="chip-btn active" id="autoScrollBtn">연속재생 ON</button>
       </div>
     </div>
 
@@ -532,7 +535,6 @@
       <button class="mini-btn play-btn" id="btnPlayPause" title="재생/정지 [P]">▶</button>
 
       <div class="sliders-wrap">
-        <!-- 반복 게이지: 1회 -> 2회 -> 3회 -> 5회 -> 무한 -->
         <div class="slider-box">
           <div class="slider-top">
             <span>반복</span>
@@ -541,7 +543,6 @@
           <input type="range" class="slim-range" id="repeatSlider" min="0" max="4" step="1" value="0" />
         </div>
 
-        <!-- 스피드 게이지: 0.5x ~ 1.5x (기본 1.0x) -->
         <div class="slider-box">
           <div class="slider-top">
             <span>속도</span>
@@ -593,6 +594,11 @@
     let isSeekingSentence = false;
     const translatingIds = new Set();
 
+    // PC Shift+클릭 및 마우스 드래그(훑기) 다중 선택 상태
+    let lastCheckedListIdx = null;
+    let isDraggingCheck = false;
+    let dragTargetState = true;
+
     // DOM
     const appRoot = document.getElementById("appRoot");
     const movieSelect = document.getElementById("movieSelect");
@@ -606,6 +612,8 @@
     const audioPlayer = document.getElementById("audioPlayer");
     const statusChip = document.getElementById("statusChip");
     const autoScrollBtn = document.getElementById("autoScrollBtn");
+    const btnAutoHideShort = document.getElementById("btnAutoHideShort");
+    const btnResetHidden = document.getElementById("btnResetHidden");
 
     const btnPlayPause = document.getElementById("btnPlayPause");
     const repeatSlider = document.getElementById("repeatSlider");
@@ -623,7 +631,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1450);
     }
 
     function formatTime(sec) {
@@ -729,6 +737,7 @@
       currentMovieId = movieId;
       audioPlayer.pause();
       btnPlayPause.textContent = "▶";
+      lastCheckedListIdx = null;
 
       loadUserMarks();
       currentFilter = "all";
@@ -786,6 +795,7 @@
       }
 
       filteredSentences = list;
+      lastCheckedListIdx = null;
 
       if (filteredSentences.length === 0) {
         currentIndex = 0;
@@ -804,6 +814,25 @@
       renderLists();
       highlightActiveSentence(false);
       translateAroundIndex(currentIndex);
+    }
+
+    // 개별 행 숨김 UI 즉시 동기화
+    function syncRowHiddenUI(listIdx, isHidden) {
+      const sent = filteredSentences[listIdx];
+      if (!sent) return;
+      if (isHidden) hiddenSet.add(sent.id);
+      else hiddenSet.delete(sent.id);
+
+      const enRow = enList.querySelector(`.en-row[data-idx="${listIdx}"]`);
+      if (enRow) {
+        enRow.classList.toggle("is-hidden-marked", isHidden);
+        const cb = enRow.querySelector(".hide-check-wrap input");
+        if (cb) cb.checked = isHidden;
+      }
+      const koCard = koList.querySelector(`.ko-card[data-idx="${listIdx}"]`);
+      if (koCard) {
+        koCard.classList.toggle("is-hidden-marked", isHidden);
+      }
     }
 
     function renderLists() {
@@ -825,34 +854,54 @@
         enRow.dataset.idx = idx;
         enRow.dataset.id = sent.id;
 
-        // PC 전용 좌측 숨김 체크박스
-        const hideWrap = document.createElement("label");
+        // PC 전용 좌측 숨김 체크 영역 (클릭, Shift+클릭 범위 선택, 마우스 드래그 훑기 지원)
+        const hideWrap = document.createElement("div");
         hideWrap.className = "hide-check-wrap";
-        hideWrap.title = "숨김 체크";
+        hideWrap.title = "클릭: 숨김 / Shift+클릭: 범위 일괄선택 / 드래그: 훑어 선택";
         const hideCheck = document.createElement("input");
         hideCheck.type = "checkbox";
         hideCheck.checked = isHiddenMarked;
-        hideCheck.addEventListener("change", () => {
-          if (hideCheck.checked) hiddenSet.add(sent.id);
-          else hiddenSet.delete(sent.id);
+        hideWrap.appendChild(hideCheck);
+
+        hideWrap.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const newState = !hiddenSet.has(sent.id);
+
+          // Shift 키를 누른 채 클릭하면 이전 클릭 위치부터 현재 위치까지 한 번에 체크/해제
+          if (e.shiftKey && lastCheckedListIdx !== null) {
+            const start = Math.min(lastCheckedListIdx, idx);
+            const end = Math.max(lastCheckedListIdx, idx);
+            for (let i = start; i <= end; i++) {
+              syncRowHiddenUI(i, newState);
+            }
+            showToast(`${end - start + 1}개 문장 ${newState ? "숨김 체크" : "해제"}`);
+          } else {
+            syncRowHiddenUI(idx, newState);
+          }
+
+          lastCheckedListIdx = idx;
+          isDraggingCheck = true;
+          dragTargetState = newState;
           saveUserMarks();
 
           if (hideCheckedMode) {
+            isDraggingCheck = false;
             applyFilter(true);
-          } else {
-            enRow.classList.toggle("is-hidden-marked", hideCheck.checked);
-            const matchingKo = koList.querySelector(`.ko-card[data-id="${sent.id}"]`);
-            if (matchingKo) matchingKo.classList.toggle("is-hidden-marked", hideCheck.checked);
           }
         });
-        hideWrap.appendChild(hideCheck);
+
+        hideWrap.addEventListener("mouseenter", () => {
+          if (!isDraggingCheck) return;
+          syncRowHiddenUI(idx, dragTargetState);
+          lastCheckedListIdx = idx;
+          saveUserMarks();
+        });
 
         // 영어 카드
         const enCard = document.createElement("div");
         enCard.className = "en-card";
         enCard.dataset.idx = idx;
 
-        // [t] 토글 시에만 나타나는 타임라인
         const timeMeta = document.createElement("div");
         timeMeta.className = "time-meta";
         timeMeta.textContent = `#${sent.id} · ${formatTime(sent.start)} ~ ${formatTime(sent.end)}`;
@@ -875,7 +924,6 @@
           enTextDiv.textContent = sent.en || "";
         }
 
-        // 우측 작은 별표(알짜 선별)
         const starBtn = document.createElement("button");
         starBtn.className = "star-btn" + (coreSet.has(sent.id) ? " starred" : "");
         starBtn.textContent = coreSet.has(sent.id) ? "★" : "☆";
@@ -933,6 +981,14 @@
       enList.appendChild(enFrag);
       koList.appendChild(koFrag);
     }
+
+    // 마우스 버튼 떼면 드래그 선택 종료
+    window.addEventListener("mouseup", () => {
+      if (isDraggingCheck) {
+        isDraggingCheck = false;
+        if (hideCheckedMode) applyFilter(true);
+      }
+    });
 
     let scrollTransTimer = null;
     enList.addEventListener("scroll", () => {
@@ -1046,10 +1102,33 @@
       applyFilter(true);
     });
 
-    // 톱니바퀴 보조 메뉴 드로어 토글
+    // 보조 메뉴 토글
     btnDrawerToggle.addEventListener("click", () => {
       const isOpen = drawerPanel.classList.toggle("open");
       btnDrawerToggle.classList.toggle("active", isOpen);
+    });
+
+    // 2단어 이하 짧은 감탄사 일괄 숨김
+    btnAutoHideShort.addEventListener("click", () => {
+      let addedCount = 0;
+      allSentences.forEach((s) => {
+        const wordCount = (s.en || "").trim().split(/\s+/).filter(Boolean).length;
+        if (wordCount <= 2 && !hiddenSet.has(s.id)) {
+          hiddenSet.add(s.id);
+          addedCount += 1;
+        }
+      });
+      saveUserMarks();
+      applyFilter(true);
+      showToast(`2단어 이하 단문장 ${addedCount}개 일괄 숨김 체크됨`);
+    });
+
+    // 숨김 체크 전체 초기화
+    btnResetHidden.addEventListener("click", () => {
+      hiddenSet.clear();
+      saveUserMarks();
+      applyFilter(true);
+      showToast("숨김 체크가 모두 해제되었습니다.");
     });
 
     // 재생/스톱
@@ -1134,7 +1213,7 @@
       loadMovie(e.target.value);
     });
 
-    // PC 키보드 단축키
+    // 키보드 단축키
     document.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       const key = e.key.toLowerCase();
