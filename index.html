@@ -10,6 +10,8 @@
       --card: #ffffff;
       --primary: #2563eb;
       --primary-light: #eff6ff;
+      --essence: #7c3aed;
+      --essence-light: #f5f3ff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -45,8 +47,8 @@
     .header {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 5px;
+      padding: 6px 8px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
@@ -54,13 +56,13 @@
     }
 
     .movie-select {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text);
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 5px 6px;
       min-width: 0;
       flex: 1 1 auto;
       cursor: pointer;
@@ -74,7 +76,7 @@
       justify-content: center;
       gap: 3px;
       height: 30px;
-      padding: 0 9px;
+      padding: 0 8px;
       font-size: 12px;
       font-weight: 700;
       border-radius: 8px;
@@ -91,6 +93,20 @@
       background: var(--primary-light);
       border-color: var(--primary);
       color: var(--primary);
+    }
+
+    /* [엑기스] 버튼 스타일 */
+    .essence-btn {
+      border-color: #c4b5fd;
+      background: #faf5ff;
+      color: #6d28d9;
+    }
+
+    .essence-btn.active {
+      background: var(--essence);
+      border-color: var(--essence);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(124, 58, 237, 0.35);
     }
 
     /* 눈동자 버튼: 컬러(전체) <-> 흑백(체크제외) */
@@ -210,7 +226,7 @@
       color: #94a3b8;
     }
 
-    /* 좌측 숨김 체크박스: PC(769px 이상)에서만 표시, 드래그 & Shift+클릭 지원 */
+    /* 좌측 숨김 체크박스: PC(769px 이상)에서만 표시 */
     .hide-check-wrap {
       display: none;
     }
@@ -255,6 +271,11 @@
     .en-card.active {
       background: var(--primary-light);
       border: 1.5px solid var(--primary);
+    }
+
+    .app.essence-active .en-card.active {
+      background: var(--essence-light);
+      border-color: var(--essence);
     }
 
     /* 타임라인 행: [t] 토글 시에만 표시 */
@@ -382,6 +403,11 @@
       width: 46px;
     }
 
+    .app.essence-active .mini-btn.play-btn {
+      background: var(--essence);
+      border-color: var(--essence);
+    }
+
     .mini-btn.saved-active {
       background: #fef2f2;
       border-color: #ef4444;
@@ -458,12 +484,167 @@
       cursor: pointer;
     }
 
+    /* =========================================================
+       4. 엑기스 수작업 선별 전용 오버레이 페이지
+       ========================================================= */
+    .curator-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+    }
+
+    .curator-overlay.open {
+      display: flex;
+    }
+
+    .curator-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #faf5ff;
+      border-bottom: 1px solid #ddd6fe;
+      flex-shrink: 0;
+    }
+
+    .curator-title-box {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .curator-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+
+    .curator-guide {
+      font-size: 11.5px;
+      color: #6d28d9;
+      margin-top: 2px;
+    }
+
+    .curator-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .curator-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .curator-btn.done {
+      background: var(--essence);
+      border-color: var(--essence);
+      color: #ffffff;
+    }
+
+    .curator-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 24px;
+      user-select: text; /* 텍스트 블록 긁기 허용 */
+    }
+
+    .cur-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      transition: background-color 0.1s, border-color 0.1s;
+    }
+
+    .cur-row.selected {
+      background: #f5f3ff;
+      border-color: #a78bfa;
+    }
+
+    .cur-check-hit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cur-check-hit input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--essence);
+      pointer-events: none;
+    }
+
+    .cur-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      width: 34px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .cur-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #0f172a;
+      cursor: text;
+    }
+
+    .cur-row.selected .cur-text {
+      color: #4c1d95;
+    }
+
+    .cur-play-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .cur-play-mini.playing {
+      background: var(--essence);
+      border-color: var(--essence);
+      color: #ffffff;
+    }
+
     .toast {
       position: fixed;
       bottom: 62px;
       left: 50%;
       transform: translateX(-50%) translateY(8px);
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.9);
       color: #ffffff;
       padding: 6px 14px;
       border-radius: 999px;
@@ -472,7 +653,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s, transform 0.18s;
-      z-index: 50;
+      z-index: 60;
       white-space: nowrap;
     }
 
@@ -486,6 +667,7 @@
       padding: 36px 16px;
       color: var(--muted);
       font-size: 13.5px;
+      line-height: 1.6;
     }
   </style>
 </head>
@@ -495,16 +677,20 @@
     <header class="header">
       <select id="movieSelect" class="movie-select" aria-label="영화 선택"></select>
 
+      <button class="icon-pill essence-btn" id="btnEssenceMode" title="내가 직접 골라낸 엑기스 문장만 보기/듣기">💎 엑기스</button>
+
+      <button class="icon-pill" id="btnOpenCurator" title="원문 전체에서 엑기스 문장 수작업으로 골라내기">✂️ 선별</button>
+
       <button class="icon-pill" id="btnTimeToggle" title="문장 번호 및 시간 표시 토글 [T]">[t]</button>
 
       <button class="icon-pill eye-btn" id="eyeToggleBtn" title="숨김 체크한 문장 가리기/보이기">
         <span class="eye-emoji">👁️</span>
       </button>
 
-      <button class="icon-pill" id="btnDrawerToggle" title="필터 및 일괄 숨김 설정 열기">⚙️</button>
+      <button class="icon-pill" id="btnDrawerToggle" title="필터 및 설정 열기">⚙️</button>
     </header>
 
-    <!-- 접이식 보조 메뉴 (필터 + 단문장 일괄 숨김) -->
+    <!-- 접이식 보조 메뉴 -->
     <div class="drawer-panel" id="drawerPanel">
       <div class="drawer-group">
         <button class="chip-btn active" data-filter="all" id="filterAll">전체</button>
@@ -513,7 +699,7 @@
         <button class="chip-btn active" id="autoScrollBtn">연속재생 ON</button>
       </div>
       <div class="drawer-group">
-        <button class="chip-btn warn" id="btnAutoHideShort" title="Lee!, Woo! 등 2단어 이하 짧은 감탄사 일괄 숨김 체크">2단어 이하 일괄숨김</button>
+        <button class="chip-btn warn" id="btnAutoHideShort" title="2단어 이하 짧은 감탄사 일괄 숨김 체크">2단어 이하 일괄숨김</button>
         <button class="chip-btn" id="btnResetHidden" title="숨김 체크 모두 해제">숨김 초기화</button>
         <span class="chip-btn" id="statusChip" style="cursor:default; background:#f1f5f9;">0 / 0</span>
       </div>
@@ -554,6 +740,22 @@
 
       <button class="mini-btn" id="btnSave" title="약점 문장 저장 [S]">🏷️</button>
     </footer>
+
+    <!-- 4. 수작업 엑기스 선별 전용 화면 -->
+    <div class="curator-overlay" id="curatorOverlay">
+      <div class="curator-header">
+        <div class="curator-title-box">
+          <div class="curator-title" id="curatorMovieTitle">엑기스 문장 수작업 선별</div>
+          <div class="curator-guide">글자를 마우스로 쭉 긁거나(드래그), 체크박스를 끌어당기거나, Shift+클릭으로 한 번에 선택하세요.</div>
+        </div>
+        <div class="curator-actions">
+          <button class="curator-btn" id="btnCuratorClear">전체 해제</button>
+          <button class="curator-btn" id="btnCuratorCancel">닫기</button>
+          <button class="curator-btn done" id="btnCuratorDone">💎 엑기스 보기 (0)</button>
+        </div>
+      </div>
+      <div class="curator-list" id="curatorList"></div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -581,6 +783,7 @@
     let filteredSentences = [];
     let currentIndex = 0;
     let currentFilter = "all";
+    let essenceMode = false;
     let hideCheckedMode = false;
     let autoAdvance = true;
 
@@ -591,18 +794,27 @@
     let coreSet = new Set();
     let savedSet = new Set();
     let hiddenSet = new Set();
+    let essenceSet = new Set();
     let koCacheMap = {};
     let isSeekingSentence = false;
     const translatingIds = new Set();
 
-    // PC Shift+클릭 및 마우스 드래그(훑기) 다중 선택 상태
+    // 스탠더드 좌측 숨김 드래그 상태
     let lastCheckedListIdx = null;
     let isDraggingCheck = false;
     let dragTargetState = true;
 
+    // 선별(Curator) 화면 전용 드래그/미리듣기 상태
+    let curLastIdx = null;
+    let curIsDragging = false;
+    let curDragState = true;
+    let previewEndTime = null;
+
     // DOM
     const appRoot = document.getElementById("appRoot");
     const movieSelect = document.getElementById("movieSelect");
+    const btnEssenceMode = document.getElementById("btnEssenceMode");
+    const btnOpenCurator = document.getElementById("btnOpenCurator");
     const btnTimeToggle = document.getElementById("btnTimeToggle");
     const eyeToggleBtn = document.getElementById("eyeToggleBtn");
     const btnDrawerToggle = document.getElementById("btnDrawerToggle");
@@ -626,13 +838,22 @@
     const filterAllBtn = document.getElementById("filterAll");
     const filterCoreBtn = document.getElementById("filterCore");
     const filterSavedBtn = document.getElementById("filterSaved");
+
+    // 선별 오버레이 DOM
+    const curatorOverlay = document.getElementById("curatorOverlay");
+    const curatorMovieTitle = document.getElementById("curatorMovieTitle");
+    const curatorList = document.getElementById("curatorList");
+    const btnCuratorClear = document.getElementById("btnCuratorClear");
+    const btnCuratorCancel = document.getElementById("btnCuratorCancel");
+    const btnCuratorDone = document.getElementById("btnCuratorDone");
+
     const toastEl = document.getElementById("toast");
 
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1450);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1550);
     }
 
     function formatTime(sec) {
@@ -651,11 +872,13 @@
         coreSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("core")) || "[]"));
         savedSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("saved")) || "[]"));
         hiddenSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("hidden")) || "[]"));
+        essenceSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("essence")) || "[]"));
         koCacheMap = JSON.parse(localStorage.getItem(getStorageKey("ko_cache")) || "{}");
       } catch (e) {
         coreSet = new Set();
         savedSet = new Set();
         hiddenSet = new Set();
+        essenceSet = new Set();
         koCacheMap = {};
       }
       updateCountsUI();
@@ -665,6 +888,7 @@
       localStorage.setItem(getStorageKey("core"), JSON.stringify([...coreSet]));
       localStorage.setItem(getStorageKey("saved"), JSON.stringify([...savedSet]));
       localStorage.setItem(getStorageKey("hidden"), JSON.stringify([...hiddenSet]));
+      localStorage.setItem(getStorageKey("essence"), JSON.stringify([...essenceSet]));
       updateCountsUI();
     }
 
@@ -677,6 +901,8 @@
     function updateCountsUI() {
       filterCoreBtn.textContent = `★알짜 (${coreSet.size})`;
       filterSavedBtn.textContent = `🏷️저장 (${savedSet.size})`;
+      btnEssenceMode.textContent = essenceSet.size > 0 ? `💎 엑기스(${essenceSet.size})` : `💎 엑기스`;
+      btnCuratorDone.textContent = `💎 엑기스 보기 (${essenceSet.size})`;
     }
 
     // 실시간 한국어 자동 번역
@@ -737,11 +963,14 @@
     async function loadMovie(movieId) {
       currentMovieId = movieId;
       audioPlayer.pause();
+      previewEndTime = null;
       btnPlayPause.textContent = "▶";
       lastCheckedListIdx = null;
 
       loadUserMarks();
       currentFilter = "all";
+      essenceMode = false;
+      updateModeUI();
       updateFilterButtonsUI();
 
       audioPlayer.src = `audio/${movieId}.mp3`;
@@ -776,6 +1005,11 @@
       }
     }
 
+    function updateModeUI() {
+      btnEssenceMode.classList.toggle("active", essenceMode);
+      appRoot.classList.toggle("essence-active", essenceMode);
+    }
+
     function updateFilterButtonsUI() {
       [filterAllBtn, filterCoreBtn, filterSavedBtn].forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.filter === currentFilter);
@@ -786,13 +1020,17 @@
       const prevSentenceId = filteredSentences[currentIndex]?.id;
       let list = [...allSentences];
 
-      if (hideCheckedMode) {
-        list = list.filter((s) => !hiddenSet.has(s.id));
-      }
-      if (currentFilter === "core") {
-        list = list.filter((s) => coreSet.has(s.id));
-      } else if (currentFilter === "saved") {
-        list = list.filter((s) => savedSet.has(s.id));
+      if (essenceMode) {
+        list = list.filter((s) => essenceSet.has(s.id));
+      } else {
+        if (hideCheckedMode) {
+          list = list.filter((s) => !hiddenSet.has(s.id));
+        }
+        if (currentFilter === "core") {
+          list = list.filter((s) => coreSet.has(s.id));
+        } else if (currentFilter === "saved") {
+          list = list.filter((s) => savedSet.has(s.id));
+        }
       }
 
       filteredSentences = list;
@@ -817,7 +1055,6 @@
       translateAroundIndex(currentIndex);
     }
 
-    // 개별 행 숨김 UI 즉시 동기화
     function syncRowHiddenUI(listIdx, isHidden) {
       const sent = filteredSentences[listIdx];
       if (!sent) return;
@@ -838,7 +1075,11 @@
 
     function renderLists() {
       if (filteredSentences.length === 0) {
-        enList.innerHTML = `<div class="empty-state">표시할 문장이 없습니다.</div>`;
+        if (essenceMode) {
+          enList.innerHTML = `<div class="empty-state">아직 골라둔 엑기스 문장이 없습니다.<br>상단의 <b>[✂️ 선별]</b> 버튼을 눌러 원하는 문장을 쭉 긁어 선택해 주세요.</div>`;
+        } else {
+          enList.innerHTML = `<div class="empty-state">표시할 문장이 없습니다.</div>`;
+        }
         koList.innerHTML = "";
         return;
       }
@@ -847,15 +1088,13 @@
       const koFrag = document.createDocumentFragment();
 
       filteredSentences.forEach((sent, idx) => {
-        const isHiddenMarked = hiddenSet.has(sent.id);
+        const isHiddenMarked = !essenceMode && hiddenSet.has(sent.id);
 
-        // 영어 문장 행
         const enRow = document.createElement("div");
         enRow.className = "en-row" + (isHiddenMarked ? " is-hidden-marked" : "");
         enRow.dataset.idx = idx;
         enRow.dataset.id = sent.id;
 
-        // PC 전용 좌측 숨김 체크 영역 (클릭, Shift+클릭 범위 선택, 마우스 드래그 훑기 지원)
         const hideWrap = document.createElement("div");
         hideWrap.className = "hide-check-wrap";
         hideWrap.title = "클릭: 숨김 / Shift+클릭: 범위 일괄선택 / 드래그: 훑어 선택";
@@ -868,7 +1107,6 @@
           e.preventDefault();
           const newState = !hiddenSet.has(sent.id);
 
-          // Shift 키를 누른 채 클릭하면 이전 클릭 위치부터 현재 위치까지 한 번에 체크/해제
           if (e.shiftKey && lastCheckedListIdx !== null) {
             const start = Math.min(lastCheckedListIdx, idx);
             const end = Math.max(lastCheckedListIdx, idx);
@@ -898,7 +1136,6 @@
           saveUserMarks();
         });
 
-        // 영어 카드
         const enCard = document.createElement("div");
         enCard.className = "en-card";
         enCard.dataset.idx = idx;
@@ -956,7 +1193,6 @@
         enRow.appendChild(enCard);
         enFrag.appendChild(enRow);
 
-        // 한국어 카드
         const koCard = document.createElement("div");
         koCard.className = "ko-card" + (isHiddenMarked ? " is-hidden-marked" : "");
         koCard.dataset.idx = idx;
@@ -983,14 +1219,211 @@
       koList.appendChild(koFrag);
     }
 
-    // 마우스 버튼 떼면 드래그 선택 종료
+    // =========================================================
+    // 수작업 엑기스 선별 화면 로직 (텍스트 긁기 / 드래그 / Shift+클릭)
+    // =========================================================
+    function openCurator() {
+      if (allSentences.length === 0) {
+        showToast("불러온 대본이 없습니다.");
+        return;
+      }
+      audioPlayer.pause();
+      previewEndTime = null;
+      btnPlayPause.textContent = "▶";
+      curLastIdx = null;
+
+      const movieObj = MOVIES.find((m) => m.id === currentMovieId);
+      curatorMovieTitle.textContent = `✂️ ${movieObj ? movieObj.title : ""} - 엑기스 선별`;
+      renderCuratorList();
+      curatorOverlay.classList.add("open");
+    }
+
+    function closeCurator(switchToEssence = false) {
+      curatorOverlay.classList.remove("open");
+      if (previewEndTime !== null) {
+        audioPlayer.pause();
+        previewEndTime = null;
+      }
+      if (switchToEssence) {
+        essenceMode = true;
+        updateModeUI();
+        applyFilter(false);
+        showToast(`엑기스 모드 (${essenceSet.size}문장)`);
+      } else if (essenceMode) {
+        applyFilter(true);
+      }
+    }
+
+    function setCuratorRowState(idx, selected) {
+      const sent = allSentences[idx];
+      if (!sent) return;
+      if (selected) essenceSet.add(sent.id);
+      else essenceSet.delete(sent.id);
+
+      const row = curatorList.querySelector(`.cur-row[data-idx="${idx}"]`);
+      if (row) {
+        row.classList.toggle("selected", selected);
+        const cb = row.querySelector("input[type='checkbox']");
+        if (cb) cb.checked = selected;
+      }
+    }
+
+    function renderCuratorList() {
+      const frag = document.createDocumentFragment();
+
+      allSentences.forEach((sent, idx) => {
+        const isSel = essenceSet.has(sent.id);
+
+        const row = document.createElement("div");
+        row.className = "cur-row" + (isSel ? " selected" : "");
+        row.dataset.idx = idx;
+
+        // 1) 좌측 체크박스 영역 (클릭 / 드래그 훑기 / Shift+클릭)
+        const checkHit = document.createElement("div");
+        checkHit.className = "cur-check-hit";
+        checkHit.title = "클릭, 아래로 드래그, 또는 Shift+클릭";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isSel;
+        checkHit.appendChild(cb);
+
+        checkHit.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          const nextState = !essenceSet.has(sent.id);
+
+          if (e.shiftKey && curLastIdx !== null) {
+            const start = Math.min(curLastIdx, idx);
+            const end = Math.max(curLastIdx, idx);
+            for (let i = start; i <= end; i++) {
+              setCuratorRowState(i, nextState);
+            }
+            showToast(`${end - start + 1}문장 ${nextState ? "엑기스 선택" : "해제"}`);
+          } else {
+            setCuratorRowState(idx, nextState);
+          }
+
+          curLastIdx = idx;
+          curIsDragging = true;
+          curDragState = nextState;
+          saveUserMarks();
+        });
+
+        row.addEventListener("mouseenter", () => {
+          if (!curIsDragging) return;
+          setCuratorRowState(idx, curDragState);
+          curLastIdx = idx;
+          saveUserMarks();
+        });
+
+        const numEl = document.createElement("span");
+        numEl.className = "cur-num";
+        numEl.textContent = `#${sent.id}`;
+
+        // 2) 영어 원문 텍스트 (Ctrl+C처럼 마우스로 쭉 긁으면 자동 체크)
+        const textEl = document.createElement("div");
+        textEl.className = "cur-text";
+        textEl.textContent = sent.en || "";
+
+        // 3) 우측 1문장 미리듣기 버튼
+        const playMini = document.createElement("button");
+        playMini.className = "cur-play-mini";
+        playMini.textContent = "▶";
+        playMini.title = "이 문장만 미리듣기";
+        playMini.addEventListener("click", (e) => {
+          e.stopPropagation();
+          curatorList.querySelectorAll(".cur-play-mini.playing").forEach((b) => {
+            b.classList.remove("playing");
+            b.textContent = "▶";
+          });
+          playMini.classList.add("playing");
+          playMini.textContent = "❚❚";
+
+          previewEndTime = sent.end;
+          audioPlayer.currentTime = Math.max(0, sent.start - 0.05);
+          audioPlayer.playbackRate = playbackSpeed;
+          audioPlayer.play().catch(() => {});
+        });
+
+        row.appendChild(checkHit);
+        row.appendChild(numEl);
+        row.appendChild(textEl);
+        row.appendChild(playMini);
+        frag.appendChild(row);
+      });
+
+      curatorList.innerHTML = "";
+      curatorList.appendChild(frag);
+      updateCountsUI();
+    }
+
+    // 텍스트 블록 드래그(Ctrl+C처럼 글자 긁기) 완료 시 걸친 문장 일괄 체크
+    curatorList.addEventListener("mouseup", () => {
+      if (curIsDragging) return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+      const selectedText = sel.toString().trim();
+      if (!selectedText) return;
+
+      const range = sel.getRangeAt(0);
+      const rows = curatorList.querySelectorAll(".cur-row");
+      let newlyChecked = 0;
+
+      rows.forEach((row) => {
+        const textNode = row.querySelector(".cur-text");
+        if (textNode && range.intersectsNode(textNode)) {
+          const idx = parseInt(row.dataset.idx, 10);
+          const sent = allSentences[idx];
+          if (sent && !essenceSet.has(sent.id)) {
+            setCuratorRowState(idx, true);
+            newlyChecked += 1;
+          }
+        }
+      });
+
+      if (newlyChecked > 0) {
+        saveUserMarks();
+        showToast(`드래그한 ${newlyChecked}문장 엑기스 추가됨`);
+      }
+      sel.removeAllRanges();
+    });
+
     window.addEventListener("mouseup", () => {
       if (isDraggingCheck) {
         isDraggingCheck = false;
         if (hideCheckedMode) applyFilter(true);
       }
+      if (curIsDragging) {
+        curIsDragging = false;
+      }
     });
 
+    btnOpenCurator.addEventListener("click", openCurator);
+    btnCuratorCancel.addEventListener("click", () => closeCurator(false));
+    btnCuratorDone.addEventListener("click", () => closeCurator(true));
+    btnCuratorClear.addEventListener("click", () => {
+      essenceSet.clear();
+      saveUserMarks();
+      renderCuratorList();
+      showToast("엑기스 선택이 모두 해제되었습니다.");
+    });
+
+    // 상단 [💎 엑기스] 버튼 토글 (스탠더드 <-> 엑기스 전환)
+    btnEssenceMode.addEventListener("click", () => {
+      if (!essenceMode && essenceSet.size === 0) {
+        showToast("먼저 [✂️ 선별]에서 원하는 문장을 골라주세요.");
+        openCurator();
+        return;
+      }
+      essenceMode = !essenceMode;
+      updateModeUI();
+      applyFilter(false);
+      showToast(essenceMode ? `💎 엑기스 모드 (${filteredSentences.length}문장)` : "스탠더드(전체) 모드");
+    });
+
+    // =========================================================
+    // 기존 재생 및 스크립트 동기화 로직
+    // =========================================================
     let scrollTransTimer = null;
     enList.addEventListener("scroll", () => {
       clearTimeout(scrollTransTimer);
@@ -1002,6 +1435,7 @@
 
     function selectSentence(idx, shouldPlay = true) {
       if (idx < 0 || idx >= filteredSentences.length) return;
+      previewEndTime = null;
       currentIndex = idx;
       currentLoopCount = 0;
 
@@ -1052,6 +1486,19 @@
     }
 
     audioPlayer.addEventListener("timeupdate", () => {
+      // 선별 화면 미리듣기 종료 처리
+      if (previewEndTime !== null) {
+        if (audioPlayer.currentTime >= previewEndTime) {
+          audioPlayer.pause();
+          previewEndTime = null;
+          curatorList.querySelectorAll(".cur-play-mini.playing").forEach((b) => {
+            b.classList.remove("playing");
+            b.textContent = "▶";
+          });
+        }
+        return;
+      }
+
       if (isSeekingSentence || filteredSentences.length === 0) return;
       const sent = filteredSentences[currentIndex];
       if (!sent) return;
@@ -1089,13 +1536,11 @@
       }
     });
 
-    // [t] 타임라인 토글
     btnTimeToggle.addEventListener("click", () => {
       const isShowing = appRoot.classList.toggle("show-time");
       btnTimeToggle.classList.toggle("active", isShowing);
     });
 
-    // 눈동자(컬러 <-> 흑백) 토글
     eyeToggleBtn.addEventListener("click", () => {
       hideCheckedMode = !hideCheckedMode;
       eyeToggleBtn.classList.toggle("bw-mode", hideCheckedMode);
@@ -1103,13 +1548,11 @@
       applyFilter(true);
     });
 
-    // 보조 메뉴 토글
     btnDrawerToggle.addEventListener("click", () => {
       const isOpen = drawerPanel.classList.toggle("open");
       btnDrawerToggle.classList.toggle("active", isOpen);
     });
 
-    // 2단어 이하 짧은 감탄사 일괄 숨김
     btnAutoHideShort.addEventListener("click", () => {
       let addedCount = 0;
       allSentences.forEach((s) => {
@@ -1124,7 +1567,6 @@
       showToast(`2단어 이하 단문장 ${addedCount}개 일괄 숨김 체크됨`);
     });
 
-    // 숨김 체크 전체 초기화
     btnResetHidden.addEventListener("click", () => {
       hiddenSet.clear();
       saveUserMarks();
@@ -1132,9 +1574,9 @@
       showToast("숨김 체크가 모두 해제되었습니다.");
     });
 
-    // 재생/스톱
     btnPlayPause.addEventListener("click", () => {
       if (filteredSentences.length === 0) return;
+      previewEndTime = null;
       if (audioPlayer.paused) {
         const sent = filteredSentences[currentIndex];
         if (audioPlayer.currentTime < sent.start || audioPlayer.currentTime >= sent.end) {
@@ -1148,7 +1590,6 @@
       }
     });
 
-    // 반복 게이지
     repeatSlider.addEventListener("input", () => {
       repeatStepIdx = parseInt(repeatSlider.value, 10);
       currentLoopCount = 0;
@@ -1163,7 +1604,6 @@
       showToast("반복 1회 초기화");
     });
 
-    // 스피드 게이지
     speedSlider.addEventListener("input", () => {
       playbackSpeed = parseFloat(speedSlider.value);
       audioPlayer.playbackRate = playbackSpeed;
@@ -1178,7 +1618,6 @@
       showToast("속도 1.0× 초기화");
     });
 
-    // 저장 버튼
     btnSave.addEventListener("click", () => {
       const sent = filteredSentences[currentIndex];
       if (!sent) return;
@@ -1194,16 +1633,16 @@
       highlightActiveSentence(false);
     });
 
-    // 연속 재생 토글
     autoScrollBtn.addEventListener("click", () => {
       autoAdvance = !autoAdvance;
       autoScrollBtn.classList.toggle("active", autoAdvance);
       autoScrollBtn.textContent = autoAdvance ? "연속재생 ON" : "한문장만";
     });
 
-    // 필터 버튼
     [filterAllBtn, filterCoreBtn, filterSavedBtn].forEach((btn) => {
       btn.addEventListener("click", () => {
+        essenceMode = false;
+        updateModeUI();
         currentFilter = btn.dataset.filter;
         updateFilterButtonsUI();
         applyFilter(false);
@@ -1214,8 +1653,11 @@
       loadMovie(e.target.value);
     });
 
-    // 키보드 단축키
     document.addEventListener("keydown", (e) => {
+      if (curatorOverlay.classList.contains("open")) {
+        if (e.key === "Escape") closeCurator(false);
+        return;
+      }
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       const key = e.key.toLowerCase();
       if (key === "p" || e.code === "Space") {
