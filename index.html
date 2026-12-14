@@ -10,13 +10,9 @@
       --card: #ffffff;
       --primary: #2563eb;
       --primary-light: #eff6ff;
-      --primary-border: #93c5fd;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
-      --accent-red: #dc2626;
-      --accent-amber: #d97706;
-      --accent-emerald: #059669;
     }
 
     * {
@@ -38,13 +34,13 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
       background: var(--card);
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.06);
     }
 
-    /* 상단 헤더 (모바일에서도 영화 선택 목록이 절대 안 가려지게 구성) */
+    /* 상단 헤더 */
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -85,8 +81,8 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 6px 28px 6px 10px;
-      min-width: 150px;
+      padding: 6px 26px 6px 10px;
+      min-width: 140px;
       max-width: 100%;
       flex: 1 1 auto;
       cursor: pointer;
@@ -94,15 +90,46 @@
       text-overflow: ellipsis;
     }
 
-    .movie-select:focus {
-      border-color: var(--primary);
-    }
-
     .filter-group {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    /* 눈동자(Invisible 필터) 버튼 */
+    .eye-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .eye-btn .eye-icon {
+      font-size: 14px;
+      line-height: 1;
+      transition: filter 0.15s;
+    }
+
+    /* 흑백 눈동자 상태 (숨김 체크된 문장 가리기) */
+    .eye-btn.bw-mode {
+      border-color: #64748b;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .eye-btn.bw-mode .eye-icon {
+      filter: grayscale(100%) contrast(1.1);
+      opacity: 0.7;
     }
 
     .filter-btn {
@@ -142,7 +169,12 @@
     }
 
     .pane-en {
+      flex: 1.35;
       border-bottom: 2px solid #cbd5e1;
+    }
+
+    .pane-ko {
+      flex: 1;
     }
 
     .pane-badge-bar {
@@ -159,25 +191,70 @@
       font-size: 11px;
       font-weight: 700;
       color: #475569;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     .scroll-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 14px 24px;
+      padding: 8px 12px 24px;
       scroll-behavior: smooth;
     }
 
-    /* 영어 문장 카드 */
+    /* 영어 문장 행 (좌측 숨김 체크박스 + 우측 카드) */
+    .en-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 7px;
+      transition: opacity 0.15s;
+    }
+
+    .en-row.is-hidden-marked {
+      opacity: 0.42;
+    }
+
+    .en-row.is-hidden-marked .en-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    /* 좌측 숨김(Invisible) 체크 영역 (PC에서 넓게 클릭하기 편하도록 구성) */
+    .hide-check-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hide-check-wrap:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .hide-check-wrap input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #64748b;
+      cursor: pointer;
+    }
+
     .en-card {
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #ffffff;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.12s;
     }
 
     .en-card:hover {
@@ -194,7 +271,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .meta-time {
@@ -224,7 +301,7 @@
     .en-text {
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.5;
+      line-height: 1.48;
       color: #0f172a;
       word-break: keep-all;
     }
@@ -233,7 +310,6 @@
       display: inline-block;
       padding: 0 1px;
       border-radius: 3px;
-      transition: color 0.1s, background-color 0.1s;
     }
 
     .word-span.current-word {
@@ -246,13 +322,18 @@
 
     /* 한국어 번역 카드 */
     .ko-card {
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: #f8fafc;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.12s;
+    }
+
+    .ko-card.is-hidden-marked {
+      opacity: 0.42;
+      text-decoration: line-through;
     }
 
     .ko-card.active {
@@ -267,9 +348,10 @@
       color: #334155;
     }
 
-    .ko-text.empty {
+    .ko-text.translating {
       color: #94a3b8;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-style: italic;
     }
 
     /* 상태바 */
@@ -286,14 +368,11 @@
     }
 
     .status-left {
-      font-weight: 600;
+      font-weight: 700;
       color: #334155;
     }
 
     .auto-scroll-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
       font-size: 12px;
       font-weight: 600;
       color: var(--primary);
@@ -302,94 +381,165 @@
       cursor: pointer;
     }
 
-    /* 하단 4개 컨트롤 버튼 (스톱 / 반복 스피너 / 배속 스피너 / 저장) */
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    /* 하단 컨트롤 영역 (재생 / 반복 게이지 / 스피드 게이지 / 저장) */
+    .controls-wrap {
+      display: flex;
+      align-items: stretch;
       gap: 8px;
-      padding: 10px 12px 14px;
+      padding: 9px 12px 13px;
       background: #ffffff;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
-    .ctrl-btn {
+    .action-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 9px 4px;
+      gap: 2px;
+      width: 68px;
+      flex-shrink: 0;
+      padding: 8px 4px;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: var(--text);
       cursor: pointer;
       user-select: none;
-      transition: transform 0.08s, background-color 0.15s, border-color 0.15s;
     }
 
-    .ctrl-btn:active {
-      transform: scale(0.97);
+    .action-btn:active {
+      transform: scale(0.96);
     }
 
-    .ctrl-btn.primary-play {
+    .action-btn.primary-play {
       background: var(--primary);
       border-color: var(--primary);
       color: #ffffff;
     }
 
-    .ctrl-btn.primary-play .ctrl-sub {
+    .action-btn.primary-play .btn-sub {
       color: #dbeafe;
     }
 
-    .ctrl-btn.spinner-active {
-      background: #fffbeb;
-      border-color: #f59e0b;
-      color: #b45309;
-    }
-
-    .ctrl-btn.speed-active {
-      background: #ecfdf5;
-      border-color: #10b981;
-      color: #047857;
-    }
-
-    .ctrl-btn.saved-active {
+    .action-btn.saved-active {
       background: #fef2f2;
       border-color: #ef4444;
       color: #b91c1c;
     }
 
-    .ctrl-icon {
-      font-size: 14px;
+    .btn-icon {
+      font-size: 15px;
       font-weight: 800;
-      line-height: 1.1;
     }
 
-    .ctrl-label {
-      font-size: 13px;
+    .btn-label {
+      font-size: 12px;
       font-weight: 800;
-      line-height: 1.2;
     }
 
-    .ctrl-sub {
+    .btn-sub {
       font-size: 10px;
-      font-weight: 600;
       color: var(--muted);
     }
 
-    /* 토스트 알림 */
+    /* 손가락 게이지(슬라이더) 박스 */
+    .gauges-box {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .gauge-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      min-width: 0;
+    }
+
+    .gauge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .gauge-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .gauge-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 1px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .gauge-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .gauge-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .gauge-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .gauge-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    /* 토스트 */
     .toast {
       position: fixed;
-      bottom: 92px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background: rgba(15, 23, 42, 0.9);
       color: #ffffff;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
@@ -410,7 +560,7 @@
       font-size: 14px;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 600px) {
       .header {
         padding: 8px 10px;
       }
@@ -420,6 +570,15 @@
       .filter-group {
         width: 100%;
         justify-content: flex-end;
+      }
+      .action-btn {
+        width: 56px;
+      }
+      .gauges-box {
+        gap: 6px;
+      }
+      .gauge-card {
+        padding: 6px 8px;
       }
       .en-text {
         font-size: 14px;
@@ -439,6 +598,11 @@
         <select id="movieSelect" class="movie-select" aria-label="영화 선택"></select>
       </div>
       <div class="filter-group">
+        <!-- 눈동자 아이콘: 컬러(전체 표시) <-> 흑백(체크 안 한 문장만 표시) -->
+        <button class="eye-btn" id="eyeToggleBtn" title="클릭 시 체크한 문장 숨김/표시 전환">
+          <span class="eye-icon">👁️</span>
+          <span id="eyeLabel">전체보기</span>
+        </button>
         <button class="filter-btn active" data-filter="all" id="filterAll">전체</button>
         <button class="filter-btn" data-filter="core" id="filterCore">알짜 (0)</button>
         <button class="filter-btn" data-filter="saved" id="filterSaved">저장 (0)</button>
@@ -449,51 +613,64 @@
     <main class="main-panes">
       <section class="pane pane-en">
         <div class="pane-badge-bar">
-          <span class="pane-badge">ENGLISH SCRIPT · 문장 터치 시 이동 / ☑ 알짜 선별</span>
+          <span class="pane-badge">ENGLISH SCRIPT · 좌측 ☑ 숨김 체크 / 문장 터치 재생</span>
+          <span class="pane-badge" id="hiddenCountBadge">숨김 0개</span>
         </div>
         <div class="scroll-list" id="enList"></div>
       </section>
 
       <section class="pane pane-ko">
         <div class="pane-badge-bar">
-          <span class="pane-badge">KOREAN TRANSLATION</span>
+          <span class="pane-badge">KOREAN TRANSLATION · 자동 한국어 번역</span>
         </div>
         <div class="scroll-list" id="koList"></div>
       </section>
     </main>
 
-    <!-- 진행 상태 표시줄 -->
+    <!-- 진행 상태바 -->
     <div class="status-bar">
-      <div class="status-left" id="statusText">0 / 0 - 00:00.0 / 00:00.0</div>
+      <div class="status-left" id="statusText">0 / 0 · 00:00.0 / 00:00.0</div>
       <button class="auto-scroll-toggle" id="autoScrollBtn">➡ 연속 스크롤 재생 ON</button>
     </div>
 
-    <!-- 하단 4개 제어 버튼 -->
-    <footer class="controls">
-      <button class="ctrl-btn primary-play" id="btnPlayPause">
-        <span class="ctrl-icon" id="playIcon">▶</span>
-        <span class="ctrl-label" id="playLabel">재생</span>
-        <span class="ctrl-sub">[P]</span>
+    <!-- 하단 컨트롤: 재생/스톱 + 반복 게이지 + 스피드 게이지 + 저장 -->
+    <footer class="controls-wrap">
+      <button class="action-btn primary-play" id="btnPlayPause">
+        <span class="btn-icon" id="playIcon">▶</span>
+        <span class="btn-label" id="playLabel">재생</span>
+        <span class="btn-sub">[P]</span>
       </button>
 
-      <!-- 반복 스피너: 2회 -> 3회 -> 5회 -> 무한반복 -->
-      <button class="ctrl-btn spinner-active" id="btnRepeatSpinner">
-        <span class="ctrl-icon" id="repeatIcon">2×</span>
-        <span class="ctrl-label" id="repeatLabel">2회 반복</span>
-        <span class="ctrl-sub">터치 시 전환 [R]</span>
-      </button>
+      <div class="gauges-box">
+        <!-- 반복 게이지 (기본 1회: 0=1회, 1=2회, 2=3회, 3=5회, 4=무한) -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-title">반복 횟수</span>
+            <span class="gauge-val" id="repeatValBadge" title="터치 시 1회 초기화">1회</span>
+          </div>
+          <input type="range" class="gauge-slider" id="repeatSlider" min="0" max="4" step="1" value="0" />
+          <div class="gauge-ticks">
+            <span>1</span><span>2</span><span>3</span><span>5</span><span>∞</span>
+          </div>
+        </div>
 
-      <!-- 스피드 스피너: 1.0x -> 0.5x -> 0.7x -> 1.5x -->
-      <button class="ctrl-btn" id="btnSpeedSpinner">
-        <span class="ctrl-icon" id="speedIcon">1.0×</span>
-        <span class="ctrl-label" id="speedLabel">보통 속도</span>
-        <span class="ctrl-sub">터치 시 전환 [V]</span>
-      </button>
+        <!-- 스피드 게이지 (기본 1.0배속: 0.5 ~ 1.5) -->
+        <div class="gauge-card">
+          <div class="gauge-header">
+            <span class="gauge-title">재생 속도</span>
+            <span class="gauge-val" id="speedValBadge" title="터치 시 1.0x 초기화">1.0×</span>
+          </div>
+          <input type="range" class="gauge-slider" id="speedSlider" min="0.5" max="1.5" step="0.1" value="1.0" />
+          <div class="gauge-ticks">
+            <span>0.5</span><span>0.8</span><span>1.0</span><span>1.2</span><span>1.5</span>
+          </div>
+        </div>
+      </div>
 
-      <button class="ctrl-btn" id="btnSave">
-        <span class="ctrl-icon">🏷️</span>
-        <span class="ctrl-label" id="saveLabel">저장</span>
-        <span class="ctrl-sub">[S]</span>
+      <button class="action-btn" id="btnSave">
+        <span class="btn-icon">🏷️</span>
+        <span class="btn-label" id="saveLabel">저장</span>
+        <span class="btn-sub">[S]</span>
       </button>
     </footer>
   </div>
@@ -503,7 +680,7 @@
 
   <script>
     // ==========================================
-    // 1. 영화 목록 설정 (새 영화 추가 시 여기에 한 줄씩 추가)
+    // 1. 영화 목록
     // ==========================================
     const MOVIES = [
       { id: "cimarron_1931", title: "시마론 (Cimarron, 1931)" },
@@ -512,43 +689,44 @@
       { id: "Dune3", title: "듄: 파트 3 (Dune: Part Three)" }
     ];
 
-    // ==========================================
-    // 2. 반복 및 배속 스피너 옵션 정의
-    // ==========================================
-    const REPEAT_OPTIONS = [
-      { count: 2, icon: "2×", label: "2회 반복" },
-      { count: 3, icon: "3×", label: "3회 반복" },
-      { count: 5, icon: "5×", label: "5회 반복" },
-      { count: Infinity, icon: "∞", label: "무한 반복" }
-    ];
-
-    const SPEED_OPTIONS = [
-      { rate: 1.0, icon: "1.0×", label: "보통 속도" },
-      { rate: 0.5, icon: "0.5×", label: "0.5배 슬로우" },
-      { rate: 0.7, icon: "0.7×", label: "0.7배 슬로우" },
-      { rate: 1.5, icon: "1.5×", label: "1.5배 빠르게" }
+    const REPEAT_STEPS = [
+      { count: 1, label: "1회" },
+      { count: 2, label: "2회" },
+      { count: 3, label: "3회" },
+      { count: 5, label: "5회" },
+      { count: Infinity, label: "무한" }
     ];
 
     // ==========================================
-    // 3. 상태 변수
+    // 2. 상태 변수
     // ==========================================
     let currentMovieId = MOVIES[0].id;
     let allSentences = [];
     let filteredSentences = [];
     let currentIndex = 0;
     let currentFilter = "all"; // 'all' | 'core' | 'saved'
+    let hideCheckedMode = false; // false = 컬러 눈동자(전체보기), true = 흑백 눈동자(체크된 문장 가리기)
     let autoAdvance = true;
 
-    let repeatOptionIdx = 0; // 기본값: 2회 반복
-    let currentLoopCount = 0; // 현재 문장 완료 횟수
-    let speedOptionIdx = 0;  // 기본값: 1.0x
+    let repeatStepIdx = 0; // 기본값: 1회
+    let currentLoopCount = 0;
+    let playbackSpeed = 1.0; // 기본값: 1.0배속
 
     let coreSet = new Set();
     let savedSet = new Set();
+    let hiddenSet = new Set();
+    let koCacheMap = {};
     let isSeekingSentence = false;
 
-    // DOM 요소
+    // 번역 대기열
+    const translatingIds = new Set();
+
+    // DOM 참조
     const movieSelect = document.getElementById("movieSelect");
+    const eyeToggleBtn = document.getElementById("eyeToggleBtn");
+    const eyeLabel = document.getElementById("eyeLabel");
+    const hiddenCountBadge = document.getElementById("hiddenCountBadge");
+
     const enList = document.getElementById("enList");
     const koList = document.getElementById("koList");
     const audioPlayer = document.getElementById("audioPlayer");
@@ -559,13 +737,10 @@
     const playIcon = document.getElementById("playIcon");
     const playLabel = document.getElementById("playLabel");
 
-    const btnRepeatSpinner = document.getElementById("btnRepeatSpinner");
-    const repeatIcon = document.getElementById("repeatIcon");
-    const repeatLabel = document.getElementById("repeatLabel");
-
-    const btnSpeedSpinner = document.getElementById("btnSpeedSpinner");
-    const speedIcon = document.getElementById("speedIcon");
-    const speedLabel = document.getElementById("speedLabel");
+    const repeatSlider = document.getElementById("repeatSlider");
+    const repeatValBadge = document.getElementById("repeatValBadge");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedValBadge = document.getElementById("speedValBadge");
 
     const btnSave = document.getElementById("btnSave");
     const saveLabel = document.getElementById("saveLabel");
@@ -576,15 +751,13 @@
     const toastEl = document.getElementById("toast");
 
     // ==========================================
-    // 4. 유틸리티 함수
+    // 3. 유틸리티 및 로컬 스토리지
     // ==========================================
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toastEl.classList.remove("show");
-      }, 1600);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1500);
     }
 
     function formatTime(sec) {
@@ -600,30 +773,89 @@
 
     function loadUserMarks() {
       try {
-        const coreRaw = JSON.parse(localStorage.getItem(getStorageKey("core")) || "[]");
-        const savedRaw = JSON.parse(localStorage.getItem(getStorageKey("saved")) || "[]");
-        coreSet = new Set(coreRaw);
-        savedSet = new Set(savedRaw);
+        coreSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("core")) || "[]"));
+        savedSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("saved")) || "[]"));
+        hiddenSet = new Set(JSON.parse(localStorage.getItem(getStorageKey("hidden")) || "[]"));
+        koCacheMap = JSON.parse(localStorage.getItem(getStorageKey("ko_cache")) || "{}");
       } catch (e) {
         coreSet = new Set();
         savedSet = new Set();
+        hiddenSet = new Set();
+        koCacheMap = {};
       }
-      updateFilterCounts();
+      updateCountsUI();
     }
 
     function saveUserMarks() {
       localStorage.setItem(getStorageKey("core"), JSON.stringify([...coreSet]));
       localStorage.setItem(getStorageKey("saved"), JSON.stringify([...savedSet]));
-      updateFilterCounts();
+      localStorage.setItem(getStorageKey("hidden"), JSON.stringify([...hiddenSet]));
+      updateCountsUI();
     }
 
-    function updateFilterCounts() {
+    function saveKoCache() {
+      try {
+        localStorage.setItem(getStorageKey("ko_cache"), JSON.stringify(koCacheMap));
+      } catch (e) {}
+    }
+
+    function updateCountsUI() {
       filterCoreBtn.textContent = `알짜 (${coreSet.size})`;
       filterSavedBtn.textContent = `저장 (${savedSet.size})`;
+      hiddenCountBadge.textContent = `숨김 ${hiddenSet.size}개`;
     }
 
     // ==========================================
-    // 5. 초기화 및 영화 로드 (항상 1번 문장부터 시작)
+    // 4. 실시간 자동 한국어 번역기 (JSON에 번역이 없을 때 자동 작동)
+    // ==========================================
+    async function fetchKoreanTranslation(sentenceObj) {
+      if (!sentenceObj || !sentenceObj.en) return;
+      const id = sentenceObj.id;
+      if (translatingIds.has(id)) return;
+      translatingIds.add(id);
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=${encodeURIComponent(sentenceObj.en)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("번역 요청 실패");
+        const data = await res.json();
+        const translated = Array.isArray(data[0])
+          ? data[0].map((item) => item[0]).join("")
+          : "";
+
+        if (translated) {
+          sentenceObj.ko = translated;
+          koCacheMap[id] = translated;
+          saveKoCache();
+
+          // 화면에 해당 한국어 카드가 있으면 즉시 글자 교체
+          const koTextEl = koList.querySelector(`.ko-card[data-id="${id}"] .ko-text`);
+          if (koTextEl) {
+            koTextEl.textContent = translated;
+            koTextEl.classList.remove("translating");
+          }
+        }
+      } catch (e) {
+        // 실패 시 재시도 가능하도록 셋에서 제거
+      } finally {
+        translatingIds.delete(id);
+      }
+    }
+
+    // 현재 보고 있는 문장 주변(앞뒤 15문장)을 미리 자동 번역
+    function translateAroundIndex(centerIdx) {
+      const start = Math.max(0, centerIdx - 3);
+      const end = Math.min(filteredSentences.length - 1, centerIdx + 15);
+      for (let i = start; i <= end; i++) {
+        const s = filteredSentences[i];
+        if (s && !(s.ko && s.ko.trim())) {
+          fetchKoreanTranslation(s);
+        }
+      }
+    }
+
+    // ==========================================
+    // 5. 초기화 및 영화 로드
     // ==========================================
     function initMovieSelect() {
       movieSelect.innerHTML = "";
@@ -645,31 +877,36 @@
       currentFilter = "all";
       updateFilterButtonsUI();
 
-      // 오디오 경로 연결
       audioPlayer.src = `audio/${movieId}.mp3`;
-      audioPlayer.playbackRate = SPEED_OPTIONS[speedOptionIdx].rate;
+      audioPlayer.playbackRate = playbackSpeed;
 
       enList.innerHTML = `<div class="empty-state">대본 데이터를 불러오는 중...</div>`;
       koList.innerHTML = "";
 
       try {
         const res = await fetch(`data/${movieId}.json?v=${Date.now()}`);
-        if (!res.ok) throw new Error("JSON 파일을 찾을 수 없습니다.");
+        if (!res.ok) throw new Error("JSON 파일 없음");
         const data = await res.json();
-        allSentences = Array.isArray(data.sentences) ? data.sentences : [];
+        const rawList = Array.isArray(data.sentences) ? data.sentences : [];
 
-        // 앱을 열거나 영화를 바꿀 때 항상 맨 위(1번 문장)로 초기화
+        // 캐시된 한글 번역 병합
+        allSentences = rawList.map((s) => ({
+          ...s,
+          ko: (s.ko && s.ko.trim()) ? s.ko.trim() : (koCacheMap[s.id] || "")
+        }));
+
         currentIndex = 0;
         currentLoopCount = 0;
         applyFilter(false);
         enList.scrollTop = 0;
         koList.scrollTop = 0;
+        translateAroundIndex(0);
       } catch (err) {
         allSentences = [];
         filteredSentences = [];
         enList.innerHTML = `<div class="empty-state">대본 로드 실패: data/${movieId}.json 파일을 확인해 주세요.</div>`;
         koList.innerHTML = "";
-        statusText.textContent = "0 / 0 - 00:00.0 / 00:00.0";
+        statusText.textContent = "0 / 0 · 00:00.0 / 00:00.0";
       }
     }
 
@@ -685,18 +922,25 @@
     function applyFilter(keepCurrentSentence = true) {
       const prevSentenceId = filteredSentences[currentIndex]?.id;
 
-      if (currentFilter === "core") {
-        filteredSentences = allSentences.filter((s) => coreSet.has(s.id));
-      } else if (currentFilter === "saved") {
-        filteredSentences = allSentences.filter((s) => savedSet.has(s.id));
-      } else {
-        filteredSentences = [...allSentences];
+      let list = [...allSentences];
+
+      // 흑백 눈동자 모드일 때는 숨김(hiddenSet) 체크된 문장 제외
+      if (hideCheckedMode) {
+        list = list.filter((s) => !hiddenSet.has(s.id));
       }
+
+      if (currentFilter === "core") {
+        list = list.filter((s) => coreSet.has(s.id));
+      } else if (currentFilter === "saved") {
+        list = list.filter((s) => savedSet.has(s.id));
+      }
+
+      filteredSentences = list;
 
       if (filteredSentences.length === 0) {
         currentIndex = 0;
         renderLists();
-        statusText.textContent = "0 / 0 - 00:00.0 / 00:00.0";
+        statusText.textContent = "0 / 0 · 00:00.0 / 00:00.0";
         return;
       }
 
@@ -709,6 +953,7 @@
 
       renderLists();
       highlightActiveSentence(false);
+      translateAroundIndex(currentIndex);
     }
 
     function renderLists() {
@@ -722,6 +967,41 @@
       const koFrag = document.createDocumentFragment();
 
       filteredSentences.forEach((sent, idx) => {
+        const isHiddenMarked = hiddenSet.has(sent.id);
+
+        // 1. 영어 문장 행 (좌측 숨김 체크박스 + 우측 카드)
+        const enRow = document.createElement("div");
+        enRow.className = "en-row" + (isHiddenMarked ? " is-hidden-marked" : "");
+        enRow.dataset.idx = idx;
+        enRow.dataset.id = sent.id;
+
+        // 좌측 숨김 체크박스
+        const hideWrap = document.createElement("label");
+        hideWrap.className = "hide-check-wrap";
+        hideWrap.title = "체크 시 숨김(Invisible) 대상 지정";
+        const hideCheck = document.createElement("input");
+        hideCheck.type = "checkbox";
+        hideCheck.checked = isHiddenMarked;
+        hideCheck.addEventListener("change", () => {
+          if (hideCheck.checked) {
+            hiddenSet.add(sent.id);
+          } else {
+            hiddenSet.delete(sent.id);
+          }
+          saveUserMarks();
+
+          if (hideCheckedMode) {
+            // 흑백 눈동자 모드면 즉시 목록에서 사라짐
+            applyFilter(true);
+          } else {
+            // 컬러 눈동자(전체보기) 모드면 흐리게 표시만 전환
+            enRow.classList.toggle("is-hidden-marked", hideCheck.checked);
+            const matchingKo = koList.querySelector(`.ko-card[data-id="${sent.id}"]`);
+            if (matchingKo) matchingKo.classList.toggle("is-hidden-marked", hideCheck.checked);
+          }
+        });
+        hideWrap.appendChild(hideCheck);
+
         // 영어 카드
         const enCard = document.createElement("div");
         enCard.className = "en-card";
@@ -776,12 +1056,16 @@
         enCard.appendChild(topRow);
         enCard.appendChild(enTextDiv);
         enCard.addEventListener("click", () => selectSentence(idx, true));
-        enFrag.appendChild(enCard);
 
-        // 한국어 카드
+        enRow.appendChild(hideWrap);
+        enRow.appendChild(enCard);
+        enFrag.appendChild(enRow);
+
+        // 2. 한국어 카드
         const koCard = document.createElement("div");
-        koCard.className = "ko-card";
+        koCard.className = "ko-card" + (isHiddenMarked ? " is-hidden-marked" : "");
         koCard.dataset.idx = idx;
+        koCard.dataset.id = sent.id;
 
         const koTextDiv = document.createElement("div");
         const koStr = (sent.ko || "").trim();
@@ -789,8 +1073,8 @@
           koTextDiv.className = "ko-text";
           koTextDiv.textContent = koStr;
         } else {
-          koTextDiv.className = "ko-text empty";
-          koTextDiv.textContent = "(번역 없음)";
+          koTextDiv.className = "ko-text translating";
+          koTextDiv.textContent = "한국어 번역 불러오는 중...";
         }
 
         koCard.appendChild(koTextDiv);
@@ -804,8 +1088,18 @@
       koList.appendChild(koFrag);
     }
 
+    // 스크롤 시 화면에 보이는 주변 문장들도 자동 번역 실행
+    let scrollTransTimer = null;
+    enList.addEventListener("scroll", () => {
+      clearTimeout(scrollTransTimer);
+      scrollTransTimer = setTimeout(() => {
+        const approxIdx = Math.floor((enList.scrollTop / Math.max(1, enList.scrollHeight)) * filteredSentences.length);
+        translateAroundIndex(approxIdx);
+      }, 250);
+    });
+
     // ==========================================
-    // 7. 문장 선택, 재생, 반복/배속 스피너 로직
+    // 7. 문장 선택, 재생, 게이지(반복/배속) 제어
     // ==========================================
     function selectSentence(idx, shouldPlay = true) {
       if (idx < 0 || idx >= filteredSentences.length) return;
@@ -814,10 +1108,11 @@
 
       const sent = filteredSentences[currentIndex];
       highlightActiveSentence(true);
+      translateAroundIndex(currentIndex);
 
       isSeekingSentence = true;
       audioPlayer.currentTime = Math.max(0, sent.start - 0.05);
-      audioPlayer.playbackRate = SPEED_OPTIONS[speedOptionIdx].rate;
+      audioPlayer.playbackRate = playbackSpeed;
 
       if (shouldPlay) {
         audioPlayer.play().then(() => {
@@ -843,15 +1138,11 @@
 
       if (currEn) {
         currEn.classList.add("active");
-        if (scrollIntoView) {
-          currEn.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        if (scrollIntoView) currEn.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       if (currKo) {
         currKo.classList.add("active");
-        if (scrollIntoView) {
-          currKo.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        if (scrollIntoView) currKo.scrollIntoView({ behavior: "smooth", block: "center" });
       }
 
       const sent = filteredSentences[currentIndex];
@@ -866,11 +1157,11 @@
     function updateStatusBar(currSec) {
       const sent = filteredSentences[currentIndex];
       if (!sent) return;
-      const repeatOpt = REPEAT_OPTIONS[repeatOptionIdx];
-      const loopInfo = repeatOpt.count === Infinity
-        ? `무한반복`
-        : `${Math.min(currentLoopCount + 1, repeatOpt.count)}/${repeatOpt.count}회`;
-      statusText.textContent = `${currentIndex + 1} / ${filteredSentences.length} · ${formatTime(currSec)} / ${formatTime(sent.end)} (${loopInfo})`;
+      const rep = REPEAT_STEPS[repeatStepIdx];
+      const loopStr = rep.count === Infinity
+        ? "무한"
+        : `${Math.min(currentLoopCount + 1, rep.count)}/${rep.count}회`;
+      statusText.textContent = `${currentIndex + 1} / ${filteredSentences.length} · ${formatTime(currSec)} / ${formatTime(sent.end)} (${loopStr} · ${playbackSpeed.toFixed(1)}×)`;
     }
 
     function updatePlayButtonUI(isPlaying) {
@@ -878,7 +1169,6 @@
       playLabel.textContent = isPlaying ? "스톱" : "재생";
     }
 
-    // 오디오 시간 업데이트: 단어 하이라이트 & 반복 횟수 제어
     audioPlayer.addEventListener("timeupdate", () => {
       if (isSeekingSentence || filteredSentences.length === 0) return;
       const sent = filteredSentences[currentIndex];
@@ -887,7 +1177,6 @@
       const now = audioPlayer.currentTime;
       updateStatusBar(now);
 
-      // 현재 발화 중인 단어 하이라이트
       const currEn = enList.querySelector(`.en-card[data-idx="${currentIndex}"]`);
       if (currEn && Array.isArray(sent.words)) {
         const wordSpans = currEn.querySelectorAll(".word-span");
@@ -898,18 +1187,15 @@
         });
       }
 
-      // 문장 종료 지점 도달 시 반복 카운트 처리
       if (now >= sent.end) {
         currentLoopCount += 1;
-        const targetLoops = REPEAT_OPTIONS[repeatOptionIdx].count;
+        const targetLoops = REPEAT_STEPS[repeatStepIdx].count;
 
         if (currentLoopCount < targetLoops) {
-          // 설정한 반복 횟수가 남았으면 문장 처음으로 되감기
           isSeekingSentence = true;
           audioPlayer.currentTime = Math.max(0, sent.start - 0.05);
           setTimeout(() => { isSeekingSentence = false; }, 100);
         } else {
-          // 설정한 반복 횟수 완료
           currentLoopCount = 0;
           if (autoAdvance && currentIndex + 1 < filteredSentences.length) {
             selectSentence(currentIndex + 1, true);
@@ -923,9 +1209,18 @@
     });
 
     // ==========================================
-    // 8. 버튼 및 단축키 이벤트
+    // 8. 이벤트 바인딩 (게이지, 눈동자 아이콘, 단축키)
     // ==========================================
-    // 재생 / 스톱
+    // 눈동자(Invisible 필터) 토글: 컬러(전체보기) <-> 흑백(체크 안 한 것만)
+    eyeToggleBtn.addEventListener("click", () => {
+      hideCheckedMode = !hideCheckedMode;
+      eyeToggleBtn.classList.toggle("bw-mode", hideCheckedMode);
+      eyeLabel.textContent = hideCheckedMode ? "체크제외" : "전체보기";
+      showToast(hideCheckedMode ? "흑백 눈동자: 숨김 체크한 문장 가리기" : "컬러 눈동자: 전체 문장 보기");
+      applyFilter(true);
+    });
+
+    // 재생/스톱
     btnPlayPause.addEventListener("click", () => {
       if (filteredSentences.length === 0) return;
       if (audioPlayer.paused) {
@@ -933,7 +1228,7 @@
         if (audioPlayer.currentTime < sent.start || audioPlayer.currentTime >= sent.end) {
           audioPlayer.currentTime = sent.start;
         }
-        audioPlayer.playbackRate = SPEED_OPTIONS[speedOptionIdx].rate;
+        audioPlayer.playbackRate = playbackSpeed;
         audioPlayer.play().then(() => updatePlayButtonUI(true));
       } else {
         audioPlayer.pause();
@@ -941,26 +1236,40 @@
       }
     });
 
-    // 반복 스피너 (2회 -> 3회 -> 5회 -> 무한반복)
-    btnRepeatSpinner.addEventListener("click", () => {
-      repeatOptionIdx = (repeatOptionIdx + 1) % REPEAT_OPTIONS.length;
+    // 반복 게이지 (드래그 즉시 반영)
+    repeatSlider.addEventListener("input", () => {
+      repeatStepIdx = parseInt(repeatSlider.value, 10);
       currentLoopCount = 0;
-      const opt = REPEAT_OPTIONS[repeatOptionIdx];
-      repeatIcon.textContent = opt.icon;
-      repeatLabel.textContent = opt.label;
+      repeatValBadge.textContent = REPEAT_STEPS[repeatStepIdx].label;
       updateStatusBar(audioPlayer.currentTime);
-      showToast(`반복 설정: ${opt.label}`);
     });
 
-    // 스피드 스피너 (1.0x -> 0.5x -> 0.7x -> 1.5x)
-    btnSpeedSpinner.addEventListener("click", () => {
-      speedOptionIdx = (speedOptionIdx + 1) % SPEED_OPTIONS.length;
-      const opt = SPEED_OPTIONS[speedOptionIdx];
-      audioPlayer.playbackRate = opt.rate;
-      speedIcon.textContent = opt.icon;
-      speedLabel.textContent = opt.label;
-      btnSpeedSpinner.classList.toggle("speed-active", opt.rate !== 1.0);
-      showToast(`재생 속도: ${opt.label} (${opt.icon})`);
+    // 반복 배지 클릭 시 기본값(1회)으로 원복
+    repeatValBadge.addEventListener("click", () => {
+      repeatStepIdx = 0;
+      repeatSlider.value = "0";
+      currentLoopCount = 0;
+      repeatValBadge.textContent = "1회";
+      updateStatusBar(audioPlayer.currentTime);
+      showToast("반복 횟수: 1회 초기화");
+    });
+
+    // 스피드 게이지 (드래그 즉시 반영)
+    speedSlider.addEventListener("input", () => {
+      playbackSpeed = parseFloat(speedSlider.value);
+      audioPlayer.playbackRate = playbackSpeed;
+      speedValBadge.textContent = `${playbackSpeed.toFixed(1)}×`;
+      updateStatusBar(audioPlayer.currentTime);
+    });
+
+    // 스피드 배지 클릭 시 기본값(1.0x)으로 원복
+    speedValBadge.addEventListener("click", () => {
+      playbackSpeed = 1.0;
+      speedSlider.value = "1.0";
+      audioPlayer.playbackRate = 1.0;
+      speedValBadge.textContent = "1.0×";
+      updateStatusBar(audioPlayer.currentTime);
+      showToast("재생 속도: 1.0× 초기화");
     });
 
     // 저장 버튼
@@ -986,7 +1295,7 @@
       showToast(autoAdvance ? "반복 완료 후 다음 문장 자동 이동" : "반복 완료 후 정지");
     });
 
-    // 상단 필터 버튼
+    // 상단 필터
     [filterAllBtn, filterCoreBtn, filterSavedBtn].forEach((btn) => {
       btn.addEventListener("click", () => {
         currentFilter = btn.dataset.filter;
@@ -1000,17 +1309,13 @@
       loadMovie(e.target.value);
     });
 
-    // PC 키보드 단축키 (P: 재생/스톱, R: 반복 스피너, V: 배속 스피너, S: 저장, 위/아래 화살표: 문장 이동)
+    // 키보드 단축키
     document.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       const key = e.key.toLowerCase();
       if (key === "p" || e.code === "Space") {
         e.preventDefault();
         btnPlayPause.click();
-      } else if (key === "r") {
-        btnRepeatSpinner.click();
-      } else if (key === "v") {
-        btnSpeedSpinner.click();
       } else if (key === "s") {
         btnSave.click();
       } else if (e.key === "ArrowDown") {
